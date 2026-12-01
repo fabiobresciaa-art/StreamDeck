@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phone Deck Designer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&family=Orbitron:wght@500;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+/* VOICE: a practical workbench, calm and quick to use on a phone
+   IDEA: the deck itself, on a phone, with a parts drawer beside it
+   PICTURE: the live dark deck in a handset frame, tappable
+   COLOUR and TYPE: white / near-black, emerald accent, pale pink panels; Schibsted Grotesk
+   LAYOUT: phone left, editor right; stacked on narrow screens */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0d10,#e9efe9);--mut:light-dark(#5b6168,#9aa8a0);
+ --panel:light-dark(#ffd6e0,#22121a);--line:light-dark(#e6e6e6,#1e2e26);--acc:#00a86b;--field:light-dark(#fff,#0a1f16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 6px;font-weight:800;text-wrap:balance}
+.top{padding:24px max(4vw,16px) 8px;max-width:1240px;margin:auto}
+.top p{margin:0;color:var(--mut);max-width:62ch}
+.wrap{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:28px;padding:16px max(4vw,16px) 40px;max-width:1240px;margin:auto;align-items:start}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.seg{display:inline-flex;background:var(--line);border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{border:0;background:none;color:var(--ink);font:600 15px inherit;font-family:inherit;padding:10px 16px;border-radius:9px;min-height:44px;cursor:pointer}
+.seg button.on{background:var(--bg);box-shadow:0 1px 3px #0003}
+.phone{--k:104px;background:linear-gradient(145deg,#1a2233,#07090f);border-radius:44px;padding:11px;position:sticky;top:12px;
+ box-shadow:0 24px 60px -24px #000c,inset 0 0 0 1.5px #2c3a52,0 0 40px -12px #00e5ff55}
+.screen{--hud:#00e5ff;--k:104px;color:#d8f6ff;border-radius:34px;min-height:580px;padding:22px 14px 18px;position:relative;overflow:hidden;
+ background:radial-gradient(120% 60% at 50% -10%,#0d2a44 0,transparent 60%),
+  repeating-linear-gradient(0deg,#00e5ff0a 0 1px,transparent 1px 28px),repeating-linear-gradient(90deg,#00e5ff0a 0 1px,transparent 1px 28px),#04060b}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#ffffff05 0 1px,transparent 1px 3px)}
+.notch{width:110px;height:26px;background:#07090f;border-radius:0 0 16px 16px;margin:-22px auto 8px;box-shadow:0 1px 0 #00e5ff33}
+.screen h2{font:700 11px Orbitron,system-ui;letter-spacing:.28em;text-transform:uppercase;color:var(--hud);margin:16px 2px 10px;
+ display:flex;align-items:center;gap:10px;text-shadow:0 0 8px #00e5ff88}
+.screen h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#00e5ff88,transparent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,var(--k));gap:10px;justify-content:start}
+.key{--c:#00e5ff;width:var(--k);height:var(--k);overflow:hidden;position:relative;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);border-radius:14px;color:#e8fbff;
+ background:linear-gradient(160deg,color-mix(in srgb,var(--c) 16%,#0b1220),#070b14 70%);
+ box-shadow:inset 0 0 18px color-mix(in srgb,var(--c) 22%,transparent),0 0 12px -4px color-mix(in srgb,var(--c) 60%,transparent);
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px;
+ font:600 13px Rajdhani,system-ui;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;transition:transform .08s,box-shadow .15s,border-color .15s}
+.key::before,.key::after{content:"";position:absolute;width:12px;height:12px;border:2px solid var(--c);filter:drop-shadow(0 0 3px var(--c))}
+.key::before{top:0;left:0;border-right:0;border-bottom:0;border-top-left-radius:14px}
+.key::after{bottom:0;right:0;border-left:0;border-top:0;border-bottom-right-radius:14px}
+.key .i{font-size:30px;line-height:1;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--c) 80%,transparent))}
+.key .l{text-align:center;overflow-wrap:anywhere;line-height:1.1;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.key:active{transform:scale(.94);box-shadow:inset 0 0 26px color-mix(in srgb,var(--c) 45%,transparent),0 0 26px var(--c)}
+.key.sel{outline:2px dashed #fff;outline-offset:3px}
+.key.ok{--c:#3dffa0;box-shadow:inset 0 0 30px #3dffa066,0 0 28px #3dffa0}
+.key.armed{--c:#ffb020;animation:pulse .6s ease-in-out infinite alternate}
+@keyframes pulse{to{box-shadow:inset 0 0 30px #ffb02066,0 0 26px #ffb020}}
+.key.back{--c:#6f7f99;color:#9fb0c8}
+.key.back .i{font:700 26px Orbitron,system-ui}
+.key .n{font:500 10px Orbitron,system-ui;letter-spacing:.1em;color:color-mix(in srgb,var(--c) 70%,#fff);opacity:.8}
+.key.stat{cursor:default;gap:4px}
+.ringwrap{position:relative;width:100%;display:grid;place-items:center}
+.ring{width:62%;aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--lv,#00e5ff) calc(var(--v,0)*1%),#ffffff14 0);
+ filter:drop-shadow(0 0 6px var(--lv,#00e5ff));-webkit-mask:radial-gradient(closest-side,transparent 74%,#000 77%);mask:radial-gradient(closest-side,transparent 74%,#000 77%)}
+.ringwrap .pct{position:absolute;font:700 15px Orbitron,system-ui;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 0 8px var(--lv,#00e5ff)}
+.key.add{--c:#3a4d66;border-style:dashed;background:transparent;box-shadow:none;color:#6f86a6}
+.key.add::before,.key.add::after{display:none}
+.toast{position:absolute;left:12px;right:12px;bottom:14px;background:#06121dcc;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+ border:1px solid #00e5ff77;color:#c9f6ff;padding:10px 12px;border-radius:12px;font:600 14px Rajdhani,system-ui;letter-spacing:.03em;
+ box-shadow:0 0 18px -4px #00e5ff;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:2}
+.toast.show{opacity:1;transform:none}
+.wrap.land{grid-template-columns:minmax(0,1fr)}
+.land .phone{position:relative;max-width:820px;border-radius:40px}
+.land .screen{min-height:0;height:min(380px,52vw);overflow:auto;padding:12px 18px 12px 46px;border-radius:30px}
+.land .notch{position:absolute;left:0;top:50%;width:26px;height:110px;margin:0;border-radius:0 16px 16px 0;transform:translateY(-50%);box-shadow:1px 0 0 #00e5ff33}
+.land .screen h2{margin:6px 2px 8px}
+.land .grid{grid-template-columns:repeat(auto-fill,var(--k));gap:10px;justify-content:start}
+#backSlot{position:absolute;right:26px;bottom:26px;z-index:3}
+#backSlot:empty{display:none}
+.screen.hasback{padding-bottom:calc(var(--k) + 28px)}
+.screen.hasback .toast{bottom:calc(var(--k) + 26px)}
+.land #backSlot{right:24px;bottom:24px}
+.land .screen.hasback{padding-bottom:12px;padding-right:calc(var(--k) + 30px)}
+.full #backSlot{position:fixed;z-index:55;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom))}
+@media (orientation:landscape) and (max-height:520px){
+ .full .screen.hasback{padding-bottom:max(8px,env(safe-area-inset-bottom));padding-right:calc(var(--k) + 28px + env(safe-area-inset-right))}}
+#fsExit{display:none}
+body.full{overflow:hidden}
+.full .top,.full .wrap>div:last-child,.full .seg{display:none!important}
+.full .phone{position:fixed;inset:0;z-index:50;border-radius:0;padding:0;box-shadow:none;max-width:none;background:#04060b}
+.full .screen{height:100%;min-height:0;border-radius:0;overflow:auto;
+ padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.full .notch{display:none}
+.full .screen h2{margin:18px 2px 10px}
+.full .grid{grid-template-columns:repeat(auto-fill,var(--k));gap:10px;justify-content:start}
+@media (orientation:landscape) and (max-height:520px){
+ .full .screen{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}
+ .full .screen h2{margin:6px 2px 8px}
+ .full .grid{grid-template-columns:repeat(auto-fill,var(--k));gap:10px;justify-content:start}
+}
+.full #fsExit{display:grid;place-items:center;position:fixed;z-index:60;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));
+ width:44px;height:44px;border-radius:50%;border:1px solid #00e5ff66;background:#06121dcc;color:#9fefff;font:700 18px system-ui;cursor:pointer;
+ box-shadow:0 0 14px -4px #00e5ff;opacity:.55}
+.full #fsExit:hover,.full #fsExit:focus-visible{opacity:1}
+.chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;font-weight:600;margin:12px 0 0;min-height:44px;cursor:pointer}
+.chk input{width:22px;height:22px;min-height:0;accent-color:var(--acc);flex:none}
+.sync{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin:0 0 12px}
+.sync::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--dot,#8a97ad);flex:none}
+.sync.ok{--dot:#00a86b}.sync.busy{--dot:#ffb020}.sync.off{--dot:#c0263a}
+.sync-banner{background:var(--panel);border:2px solid #ffb020;border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.sync-banner p{margin:6px 0 0;font-size:14px;color:var(--mut)}
+.kimg{width:44px;height:44px;border-radius:10px;object-fit:cover;display:block;filter:none}
+.key .i:has(.kimg){filter:none}
+.imgrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.imgprev{width:44px;height:44px;border-radius:10px;object-fit:cover}
+#svPrev{position:absolute;inset:0;border-radius:inherit;overflow:hidden;z-index:4}
+#svFull{position:fixed;inset:0;z-index:80;background:#000}
+.stylepick{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.stylepick button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);font:600 14px inherit;font-family:inherit;cursor:pointer}
+.stylepick button.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.card{background:var(--panel);border-radius:18px;padding:18px}
+.card h3{margin:0 0 12px;font-size:20px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px;font-weight:600}
+input,select,textarea{width:100%;font:16px inherit;font-family:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink);min-height:44px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0 12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.b{border:0;border-radius:10px;padding:10px 14px;min-height:44px;font:600 15px inherit;font-family:inherit;cursor:pointer;background:var(--ink);color:var(--bg)}
+.b.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px currentColor}
+.b.acc{background:var(--acc);color:#fff}
+.b.del{background:transparent;color:#c0263a;box-shadow:inset 0 0 0 1.5px #c0263a}
+.hint{font-size:13px;color:var(--mut);margin:6px 0 0}
+.empty{color:var(--mut);padding:8px 0}
+.out{margin-top:22px}
+pre{background:#0b0d10;color:#cfe9db;padding:14px;border-radius:12px;font-size:13px;max-height:340px;overflow:auto;white-space:pre}
+textarea{min-height:120px;font:13px ui-monospace,monospace}
+.swatches{display:flex;flex-wrap:wrap;gap:6px}
+.sw{width:36px;height:36px;border-radius:10px;border:2px solid transparent;cursor:pointer}
+.sw.on{border-color:var(--acc)}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+@media(prefers-reduced-motion:reduce){.key,.toast{transition:none}}
+</style></head><body>
+<div class="top">
+  <h1>Phone Deck designer</h1>
+  <p>Lay out your buttons and tap them to test. Sound buttons play here; other buttons show what they'll do on your computer. When it's right, copy the config into <b>config.json</b> next to deck.py.</p>
+</div>
+<div class="wrap">
+  <div>
+    <div class="seg" role="tablist"><button id="mTest" class="on">Test</button><button id="mEdit">Edit</button><button id="mSaver">🌙 Screen saver</button></div> <div class="seg"><button id="rot" aria-pressed="false">⟳ Rotate</button></div> <div class="seg" id="fsWrap"><button id="fs">⛶ Full screen</button></div>
+    <div class="phone"><div class="screen" id="screen"><div class="notch"></div><div id="deck"></div><div id="svPrev" hidden></div><div class="toast" id="toast"></div></div><div id="backSlot"></div><button id="fsExit" aria-label="Exit full screen">✕</button></div>
+  </div>
+  <div>
+    <div class="card" id="editor"></div>
+    <div class="out">
+      <div id="syncBanner" class="sync-banner" hidden>
+        <b>This device has a different layout from your synced one.</b>
+        <p id="syncBannerText">Which one do you want to keep on all your devices?</p>
+        <div class="btns" style="margin-top:8px"><button class="b acc" id="keepLocal">Keep this device's layout</button><button class="b ghost" id="useRemote">Use the synced layout</button></div>
+      </div>
+      <p class="sync" id="syncStatus" aria-live="polite">Connecting to sync…</p>
+      <div id="picoBar" class="card" style="margin-bottom:14px" hidden>
+        <h3 style="margin-bottom:4px">Your Pico</h3>
+        <p class="hint" style="margin-top:0">Changes go to the Pico when you tap Save. <a href="/" style="color:inherit">Open the deck</a></p>
+        <div class="row"><div><label for="picoPin">PIN</label><input id="picoPin" type="password" inputmode="numeric" autocomplete="off" placeholder="DECK_PIN from settings.toml"></div></div>
+        <div class="btns"><button class="b acc" id="picoSave">Save to Pico</button><button class="b ghost" id="picoReload">Reload from Pico</button></div>
+      </div>
+      <div class="btns" style="margin-top:0"><button class="b acc" id="copy">Copy config.json</button><button class="b ghost" id="reset">Reset to starter set</button></div>
+      <p class="hint" id="copyMsg">Paste it over the contents of config.json, then restart deck.py.</p>
+      <pre id="json"></pre>
+      <details><summary>Import an existing config.json</summary>
+        <textarea id="imp" placeholder="Paste config.json here"></textarea>
+        <div class="btns"><button class="b" id="doImp">Load it</button></div><p class="hint" id="impMsg"></p>
+      </details>
+    </div>
+  </div>
+</div>
+<script>
+/* ===== Phone Deck screen saver (shared by the deck page and the designer preview) ===== */
+const SV_DEFAULTS = { enabled: true, after: 60, style: "neon", color: "#00e5ff", glow: 0.62, date: true, seconds: true,
+  h12: false, weather: true, hours: 8, message: "", worldLabel: "", worldTz: "", stats: false, stars: false };
+const SV_STYLES = [["neon", "Neon"], ["orbit", "Orbit"], ["binary", "Binary"], ["radar", "Radar"], ["minimal", "Minimal"]];
+const SV_COLORS = [["#00e5ff", "Cyan"], ["#ff3df0", "Magenta"], ["#ffb020", "Amber"], ["#3dffa0", "Green"],
+  ["#ff3d6e", "Red"], ["#9d7cff", "Violet"], ["#cfe9ff", "Ice"]];
+const SV_WX = { 0: ["☀️", "🌙"], 1: ["🌤️", "🌙"], 2: ["⛅", "☁️"], 3: ["☁️"], 45: ["🌫️"], 48: ["🌫️"], 51: ["🌦️"], 53: ["🌦️"],
+  55: ["🌧️"], 56: ["🌧️"], 57: ["🌧️"], 61: ["🌧️"], 63: ["🌧️"], 65: ["🌧️"], 66: ["🌧️"], 67: ["🌧️"], 71: ["🌨️"], 73: ["🌨️"],
+  75: ["❄️"], 77: ["🌨️"], 80: ["🌦️"], 81: ["🌧️"], 82: ["⛈️"], 85: ["🌨️"], 86: ["❄️"], 95: ["⛈️"], 96: ["⛈️"], 99: ["⛈️"] };
+const SV_CSS = `
+.svr{--sv:#00e5ff;position:relative;width:100%;height:100%;background:#000;color:var(--sv);overflow:hidden;
+ display:grid;place-items:center;font-family:Rajdhani,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+.svr canvas.svs{position:absolute;inset:0;width:100%;height:100%;opacity:.55}
+.svr .svb{position:relative;text-align:center;opacity:var(--glow,.62);transition:transform 2s ease;width:100%;padding:0 3%;box-sizing:border-box}
+.svr .svbig{font:500 clamp(48px,22cqw,190px)/1 Orbitron,system-ui;letter-spacing:.04em;text-shadow:0 0 18px color-mix(in srgb,var(--sv) 40%,transparent);
+ font-variant-numeric:tabular-nums;white-space:nowrap}
+.svr .svbig.thin{font-family:system-ui,sans-serif;font-weight:200;letter-spacing:.02em;text-shadow:none}
+.svr .svsec{font-size:.28em;margin-left:.25em;opacity:.55;vertical-align:top}
+.svr .svampm{font-size:.22em;margin-left:.3em;opacity:.6;vertical-align:top}
+.svr .svbar{height:2px;width:min(70%,520px);margin:12px auto 8px;background:color-mix(in srgb,var(--sv) 10%,transparent)}
+.svr .svbar i{display:block;height:100%;width:0;background:var(--sv);box-shadow:0 0 6px var(--sv);transition:width 1s linear}
+.svr .svdial{width:min(64cqw,46cqh,340px);aspect-ratio:1;margin:0 auto;position:relative}
+.svr .svdial svg{width:100%;height:100%;overflow:visible}
+.svr .svmid{position:absolute;inset:0;display:grid;place-content:center;font:500 clamp(16px,min(9cqw,8cqh),56px)/1 Orbitron,system-ui;
+ font-variant-numeric:tabular-nums;text-shadow:0 0 12px color-mix(in srgb,var(--sv) 40%,transparent)}
+.svr .svmid small{display:block;font-size:.4em;opacity:.6;margin-top:6px;letter-spacing:.2em}
+.svr .svradar{position:absolute;inset:0;border-radius:50%;
+ background:conic-gradient(from calc(var(--a,0deg) - 60deg),transparent 0deg,color-mix(in srgb,var(--sv) 35%,transparent) 60deg,transparent 61deg);
+ transition:--a 1s linear}
+.svr .svbin{display:flex;justify-content:center;gap:clamp(10px,4cqw,28px)}
+.svr .svbin .g{display:flex;gap:clamp(4px,1.6cqw,10px)}
+.svr .svbin .c{display:grid;gap:clamp(4px,1.6cqw,10px)}
+.svr .svbin .d{width:clamp(12px,5cqw,30px);aspect-ratio:1;border-radius:50%;border:1px solid color-mix(in srgb,var(--sv) 30%,transparent)}
+.svr .svbin .d.on{background:var(--sv);box-shadow:0 0 10px var(--sv);border-color:var(--sv)}
+.svr .svbin .d.x{visibility:hidden}
+.svr .svdig{margin-top:12px;font:500 clamp(16px,6cqw,30px) Orbitron,system-ui;font-variant-numeric:tabular-nums;opacity:.8}
+.svr .svdate{margin-top:6px;font-weight:600;font-size:clamp(12px,3.6cqw,18px);letter-spacing:.32em;text-transform:uppercase;
+ color:color-mix(in srgb,var(--sv) 55%,#fff)}
+.svr .svmsg{margin-top:14px;display:inline-block;padding:6px 16px;border:1px solid var(--sv);border-radius:8px;
+ font:700 clamp(14px,4.4cqw,22px) Orbitron,system-ui;letter-spacing:.18em;text-transform:uppercase;box-shadow:0 0 14px color-mix(in srgb,var(--sv) 40%,transparent)}
+.svr .svrow{margin-top:14px;display:flex;justify-content:center;gap:22px;flex-wrap:wrap;font-weight:600;font-size:clamp(12px,3.4cqw,16px);
+ letter-spacing:.12em;text-transform:uppercase;color:color-mix(in srgb,var(--sv) 55%,#fff)}
+.svr .svrow b{font:500 1.2em Orbitron,system-ui;color:var(--sv);margin-left:6px;letter-spacing:0}
+.svr .svmeter{display:inline-block;width:46px;height:4px;margin-left:6px;vertical-align:middle;background:color-mix(in srgb,var(--sv) 15%,transparent)}
+.svr .svmeter i{display:block;height:100%;background:var(--sv)}
+.svr .svnow{margin-top:16px;display:flex;align-items:baseline;justify-content:center;gap:10px;font:500 clamp(22px,7cqw,40px) Orbitron,system-ui}
+.svr .svico{filter:grayscale(.4) brightness(.8)}
+.svr .svplace{font:600 12px Rajdhani,system-ui;letter-spacing:.25em;text-transform:uppercase;color:color-mix(in srgb,var(--sv) 55%,#fff)}
+.svr .svhours{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin:12px auto 0;width:min(96%,640px)}
+.svr .svh{padding:7px 2px;border-top:1px solid color-mix(in srgb,var(--sv) 20%,transparent);font:600 clamp(10px,3.2cqw,13px) Rajdhani,system-ui;
+ color:color-mix(in srgb,var(--sv) 55%,#fff)}
+.svr .svh b{display:block;font:500 clamp(12px,3.6cqw,15px) Orbitron,system-ui;color:var(--sv);margin:3px 0 1px}
+.svr .svh .i{font-size:clamp(14px,4.4cqw,18px);filter:grayscale(.4) brightness(.8)}
+.svr .svh .r{opacity:.65;font-size:.85em}
+.svr .svhint{margin-top:18px;font:600 11px Rajdhani,system-ui;letter-spacing:.3em;text-transform:uppercase;color:color-mix(in srgb,var(--sv) 25%,#222)}
+.svr.land .svhint{display:none}
+.svr.land .svb{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:3%}
+.svr.land .svdial{width:min(44cqw,78cqh,340px)}
+.svr.land .svmid{font-size:clamp(16px,min(5cqw,10cqh),56px)}
+.svr.land .svbig{font-size:clamp(40px,min(12cqw,30cqh),170px)}
+.svr.land .svdate{font-size:clamp(11px,2cqw,16px);letter-spacing:.24em}
+.svr.land .svnow{margin-top:10px;font-size:clamp(18px,3.6cqw,32px)}
+.svr.land .svhours{width:100%}.svr.land .svh:nth-child(n+7){display:none}
+.svr.land .svbin .d{width:clamp(10px,min(5cqw,9cqh),26px)}
+`;
+let svCssDone = false;
+function svCss() { if (svCssDone) return; const st = document.createElement("style"); st.textContent = SV_CSS; document.head.append(st); svCssDone = true; }
+function svEl(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function svSettings(s) { const o = Object.assign({}, SV_DEFAULTS, s || {}); if (!/^#[0-9a-fA-F]{6}$/.test(o.color)) o.color = SV_DEFAULTS.color; return o; }
+const SVG_NS = "http://www.w3.org/2000/svg";
+function svSvg(tag, attrs) { const e = document.createElementNS(SVG_NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; }
+
+/* Build the saver inside `root` (an empty element sized by the caller). Returns an object with tick/weather/stats/stop. */
+function svBuild(root, settings) {
+  svCss();
+  const s = svSettings(settings);
+  const outer = root; outer.innerHTML = ""; root = svEl("div", "svr"); outer.append(root);
+  root.style.setProperty("--sv", s.color); root.style.setProperty("--glow", String(Math.min(1, Math.max(.25, +s.glow || .62))));
+  root.style.containerType = "size";
+  const parts = {};
+  let starsStop = null;
+  if (s.stars) starsStop = svStars(root);
+  const box = svEl("div", "svb"); root.append(box);
+  const clock = svEl("div", "svclock"); box.append(clock);
+  const info = svEl("div", "svinfo"); box.append(info);
+  if (s.style === "orbit" || s.style === "radar") {
+    const dial = svEl("div", "svdial"); clock.append(dial);
+    const svg = svSvg("svg", { viewBox: "0 0 200 200" }); dial.append(svg);
+    const dim = "color-mix(in srgb, var(--sv) 14%, transparent)";
+    if (s.style === "orbit") {
+      parts.arcs = [];
+      [[92, 3, 0.9], [78, 4, 1], [64, 6, 1]].forEach(([r, w, op], i) => {
+        svg.append(svSvg("circle", { cx: 100, cy: 100, r, fill: "none", stroke: dim, "stroke-width": w }));
+        const a = svSvg("circle", { cx: 100, cy: 100, r, fill: "none", stroke: "var(--sv)", "stroke-width": w, "stroke-linecap": "round",
+          pathLength: 100, "stroke-dasharray": "0 100", transform: "rotate(-90 100 100)", opacity: op,
+          style: "filter:drop-shadow(0 0 3px var(--sv));transition:stroke-dasharray 1s linear" });
+        svg.append(a); parts.arcs.push(a);
+      });
+      for (let i = 0; i < 12; i++) {
+        const ang = i * 30 * Math.PI / 180, r1 = 50, r2 = i % 3 ? 53 : 56;
+        svg.append(svSvg("line", { x1: 100 + r1 * Math.sin(ang), y1: 100 - r1 * Math.cos(ang), x2: 100 + r2 * Math.sin(ang), y2: 100 - r2 * Math.cos(ang),
+          stroke: "var(--sv)", "stroke-width": 1.2, opacity: .5 }));
+      }
+    } else {
+      [92, 62, 32].forEach(r => svg.append(svSvg("circle", { cx: 100, cy: 100, r, fill: "none", stroke: dim, "stroke-width": 1.2 })));
+      svg.append(svSvg("line", { x1: 8, y1: 100, x2: 192, y2: 100, stroke: dim, "stroke-width": 1 }));
+      svg.append(svSvg("line", { x1: 100, y1: 8, x2: 100, y2: 192, stroke: dim, "stroke-width": 1 }));
+      const sweep = svEl("div", "svradar"); dial.prepend(sweep); parts.sweep = sweep;
+      parts.blips = svSvg("g", {}); svg.append(parts.blips);
+    }
+    const mid = svEl("div", "svmid"); dial.append(mid);
+    parts.mid = svEl("span"); mid.append(parts.mid);
+    if (s.seconds) { parts.midSec = svEl("small"); mid.append(parts.midSec); }
+  } else if (s.style === "binary") {
+    const bin = svEl("div", "svbin"); clock.append(bin); parts.dots = [];
+    for (let g = 0; g < (s.seconds ? 3 : 2); g++) {
+      const grp = svEl("div", "g"); bin.append(grp);
+      for (let c = 0; c < 2; c++) {
+        const col = svEl("div", "c"); grp.append(col);
+        const bits = c === 0 ? (g === 0 ? 2 : 3) : 4;
+        for (let b = 3; b >= 0; b--) { const d = svEl("div", "d" + (b >= bits ? " x" : "")); col.append(d); parts.dots.push([g, c, b, d]); }
+      }
+    }
+    parts.dig = svEl("div", "svdig"); clock.append(parts.dig);
+  } else {
+    const big = svEl("div", "svbig" + (s.style === "minimal" ? " thin" : "")); clock.append(big);
+    parts.hm = svEl("span"); big.append(parts.hm);
+    if (s.h12) { parts.ampm = svEl("span", "svampm"); big.append(parts.ampm); }
+    if (s.seconds) { parts.sec = svEl("span", "svsec"); big.append(parts.sec); }
+    if (s.style === "neon") { const bar = svEl("div", "svbar"); parts.bar = svEl("i"); bar.append(parts.bar); clock.append(bar); }
+  }
+  if (s.date) { parts.date = svEl("div", "svdate"); info.append(parts.date); }
+  if (s.message) { const m = svEl("div"); m.append(svEl("span", "svmsg", s.message)); info.append(m); }
+  const row = svEl("div", "svrow"); info.append(row);
+  if (s.worldLabel && s.worldTz) { parts.world = svEl("span", null, s.worldLabel); parts.worldT = svEl("b"); parts.world.append(parts.worldT); row.append(parts.world); }
+  if (s.stats) {
+    parts.cpu = svEl("span", null, "CPU"); parts.cpuB = svEl("b", null, "–"); parts.cpuM = svEl("i");
+    const m1 = svEl("span", "svmeter"); m1.append(parts.cpuM); parts.cpu.append(parts.cpuB, m1);
+    parts.ram = svEl("span", null, "RAM"); parts.ramB = svEl("b", null, "–"); parts.ramM = svEl("i");
+    const m2 = svEl("span", "svmeter"); m2.append(parts.ramM); parts.ram.append(parts.ramB, m2);
+    const row2 = svEl("div", "svrow"); info.insertBefore(row2, row.nextSibling); row2.append(parts.cpu, parts.ram);
+  }
+  if (s.weather) {
+    parts.wx = svEl("div"); parts.wx.hidden = true; info.append(parts.wx);
+    const now = svEl("div", "svnow"); parts.wx.append(now);
+    parts.wico = svEl("span", "svico"); parts.wtemp = svEl("span"); parts.wplace = svEl("span", "svplace"); now.append(parts.wico, parts.wtemp, parts.wplace);
+    parts.whours = svEl("div", "svhours"); parts.wx.append(parts.whours);
+  }
+  info.append(svEl("div", "svhint", "Tap to wake"));
+  const pad = n => String(n).padStart(2, "0");
+  function hm(h, m) { return (s.h12 ? String((h % 12) || 12) : pad(h)) + ":" + pad(m); }
+  function hhmm(now) { return hm(now.getHours(), now.getMinutes()); }
+  function zoneHM(now, tz) {
+    const parts = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(now);
+    const get = t => +((parts.find(p => p.type === t) || {}).value || 0);
+    return hm(get("hour"), get("minute"));
+  }
+  function tick(now) {
+    now = now || new Date();
+    const sec = now.getSeconds(), min = now.getMinutes(), hr = now.getHours();
+    root.classList.toggle("land", root.clientWidth > root.clientHeight * 1.3);
+    if (parts.hm) parts.hm.textContent = hhmm(now);
+    if (parts.ampm) parts.ampm.textContent = hr < 12 ? "AM" : "PM";
+    if (parts.sec) parts.sec.textContent = String(sec).padStart(2, "0");
+    if (parts.bar) parts.bar.style.width = (sec / 59 * 100) + "%";
+    if (parts.mid) parts.mid.textContent = hhmm(now);
+    if (parts.midSec) parts.midSec.textContent = String(sec).padStart(2, "0") + (s.h12 ? (hr < 12 ? " AM" : " PM") : "");
+    if (parts.arcs) {
+      const v = [((hr % 12) + min / 60) / 12 * 100, (min + sec / 60) / 60 * 100, sec / 60 * 100];
+      parts.arcs.forEach((a, i) => a.setAttribute("stroke-dasharray", v[i].toFixed(2) + " 100"));
+    }
+    if (parts.sweep) parts.sweep.style.setProperty("--a", (sec * 6) + "deg");
+    if (parts.dots) {
+      const h = s.h12 ? ((hr % 12) || 12) : hr, val = [h, min, sec];
+      for (const [g, c, b, d] of parts.dots) { const digit = c === 0 ? Math.floor(val[g] / 10) : val[g] % 10; d.classList.toggle("on", !!(digit & (1 << b))); }
+      parts.dig.textContent = hhmm(now) + (s.seconds ? ":" + String(sec).padStart(2, "0") : "");
+    }
+    if (parts.date) parts.date.textContent = now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
+    if (parts.worldT) { try { parts.worldT.textContent = zoneHM(now, s.worldTz); } catch (e) { parts.worldT.textContent = "?"; } }
+    if (sec === 0) box.style.transform = `translate(${Math.round(Math.random() * 24 - 12)}px, ${Math.round(Math.random() * 24 - 12)}px)`;
+  }
+  function weather(w) {
+    if (!parts.wx || !w) return;
+    const icon = (code, day) => { const e = SV_WX[code] || ["·"]; return day === 0 && e[1] ? e[1] : e[0]; };
+    parts.wico.textContent = icon(w.code, w.day);
+    parts.wtemp.textContent = w.temp == null ? "" : Math.round(w.temp) + "°";
+    parts.wplace.textContent = w.place || "";
+    parts.whours.innerHTML = "";
+    for (const h of (w.hours || []).slice(0, Math.max(0, +s.hours || 0))) {
+      const c = svEl("div", "svh");
+      c.append(svEl("div", null, h.time), svEl("div", "i", icon(h.code, h.day)), svEl("b", null, h.temp == null ? "–" : Math.round(h.temp) + "°"),
+        svEl("div", "r", h.rain == null ? "" : h.rain + "%"));
+      parts.whours.append(c);
+    }
+    parts.wx.hidden = false;
+  }
+  function stats(st) {
+    if (!parts.cpu || !st) return;
+    const put = (b, m, v) => { b.textContent = v == null ? "–" : Math.round(v) + "%"; m.style.width = (v || 0) + "%"; };
+    put(parts.cpuB, parts.cpuM, st.cpu); put(parts.ramB, parts.ramM, st.ram);
+  }
+  function stop() { if (starsStop) starsStop(); }
+  tick();
+  return { tick, weather, stats, stop, settings: s };
+}
+
+function svStars(root) {
+  const cv = svEl("canvas", "svs"); root.append(cv);
+  const ctx = cv.getContext("2d"); let stars = [], run = true, last = 0;
+  function size() { const r = root.getBoundingClientRect(); cv.width = Math.max(1, r.width); cv.height = Math.max(1, r.height);
+    stars = Array.from({ length: Math.round(cv.width * cv.height / 9000) }, () => ({ x: Math.random() * cv.width, y: Math.random() * cv.height, z: Math.random() })); }
+  size();
+  function frame(t) {
+    if (!run) return;
+    if (t - last > 80) {  // ~12 fps keeps it gentle on the battery
+      last = t; ctx.clearRect(0, 0, cv.width, cv.height);
+      const col = getComputedStyle(root).getPropertyValue("--sv") || "#00e5ff";
+      for (const st of stars) { st.x -= .15 + st.z * .5; if (st.x < 0) { st.x = cv.width; st.y = Math.random() * cv.height; }
+        ctx.globalAlpha = .25 + st.z * .6; ctx.fillStyle = st.z > .85 ? col : "#9fb6c8"; ctx.fillRect(st.x, st.y, st.z > .7 ? 2 : 1, st.z > .7 ? 2 : 1); }
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  return () => { run = false; };
+}
+
+</script>
+<script>
+{
+const STORE="phonedeck-v2";
+const B=(group,label,icon,type,x={})=>({group,label,...(icon?{icon}:{}),type,...x});
+const SYS=()=>[B("System","CPU","","stat",{stat:"cpu"}),B("System","RAM","","stat",{stat:"ram"}),B("System","GPU","","stat",{stat:"gpu"}),B("System","Disk","","stat",{stat:"disk",path:""})];
+const SYS_SEC={icon:"📊",color:"#3dffa0"};
+const POWER=()=>[B("Power","Sleep","🌙","command",{confirm:true,command:{windows:"rundll32.exe powrprof.dll,SetSuspendState 0,1,0",mac:"pmset sleepnow",linux:"systemctl suspend"}}),
+ B("Power","Restart","🔄","command",{color:"#ffb020",confirm:true,command:{windows:"shutdown /r /t 5",mac:"osascript -e 'tell app \"System Events\" to restart'",linux:"systemctl reboot"}}),
+ B("Power","Shut down","⏻","command",{color:"#ff3d6e",confirm:true,command:{windows:"shutdown /s /t 5",mac:"osascript -e 'tell app \"System Events\" to shut down'",linux:"systemctl poweroff"}})];
+const STARTER={port:8765,token:"auto",sound_output_device:null,volume:0.8,layout:"folders",profiles:[
+ {name:"Gaming",icon:"🎮",color:"#ff3d6e",
+  sections:{Apps:{icon:"🚀",color:"#2f8bff"},Voice:{icon:"🎙️",color:"#ff3d6e"},Soundboard:{icon:"🔊",color:"#c84dff"},System:SYS_SEC,Power:{icon:"⏻",color:"#ff3d6e"}},
+  buttons:[B("Apps","Discord","💬","open_url",{color:"#7c5cff",target:"discord://"}),
+   B("Apps","Steam","🕹️","open_url",{target:"steam://open/main"}),
+   B("Apps","OBS","🎥","open_app",{target:{windows:"C:\\Program Files\\obs-studio\\bin\\64bit\\obs64.exe",mac:"OBS",linux:"obs"}}),
+   B("Apps","Spotify","🎵","open_url",{color:"#3dffa0",target:"spotify:"}),
+   B("Voice","Mute Discord","🎙️","hotkey",{color:"#ff3d6e",keys:["ctrl","shift","f9"]}),
+   B("Voice","Deafen Discord","🎧","hotkey",{keys:["ctrl","shift","f10"]}),
+   B("Voice","PC Mute","🔇","hotkey",{keys:["mute"]}),
+   B("Voice","Vol −","🔉","hotkey",{keys:["volume_down"]}),
+   B("Voice","Vol +","🔊","hotkey",{keys:["volume_up"]}),
+   B("Soundboard","Airhorn","📯","sound",{file:"sounds/airhorn.wav"}),
+   B("Soundboard","Applause","👏","sound",{file:"sounds/applause.wav"}),
+   B("Soundboard","Ding","🔔","sound",{file:"sounds/ding.wav"}),
+   B("Soundboard","Stop all","⏹️","stop_sounds",{color:"#8a97ad"}),...SYS(),...POWER()]},
+ {name:"Development",icon:"💻",color:"#2f8bff",
+  sections:{Tools:{icon:"🛠️",color:"#2f8bff"},Commands:{icon:"⌨️",color:"#ffb020"},Focus:{icon:"🎧",color:"#c84dff"},System:SYS_SEC},
+  buttons:[B("Tools","VS Code","🧩","open_app",{color:"#2f8bff",target:{windows:"code",mac:"Visual Studio Code",linux:"code"}}),
+   B("Tools","Terminal","⌨️","open_app",{target:{windows:"wt.exe",mac:"Terminal",linux:"gnome-terminal"}}),
+   B("Tools","GitHub","🐙","open_url",{target:"https://github.com"}),
+   B("Tools","Localhost","🌐","open_url",{target:"http://localhost:3000"}),
+   B("Commands","Git pull","⬇️","command",{show_output:true,cwd:{windows:"%USERPROFILE%\\Projects\\my-app",mac:"~/Projects/my-app",linux:"~/projects/my-app"},command:"git pull"}),
+   B("Commands","Git status","📋","command",{show_output:true,cwd:{windows:"%USERPROFILE%\\Projects\\my-app",mac:"~/Projects/my-app",linux:"~/projects/my-app"},command:"git status --short --branch"}),
+   B("Commands","Start dev server","▶️","command",{window:true,cwd:{windows:"%USERPROFILE%\\Projects\\my-app",mac:"~/Projects/my-app",linux:"~/projects/my-app"},command:"npm run dev"}),
+   B("Commands","My IP","📡","command",{show_output:true,command:{windows:"ipconfig | findstr IPv4",mac:"ipconfig getifaddr en0",linux:"hostname -I"}}),
+   B("Commands","Flush DNS","🧹","command",{show_output:true,command:{windows:"ipconfig /flushdns",mac:"dscacheutil -flushcache",linux:"resolvectl flush-caches"}}),
+   B("Focus","Play/Pause","⏯️","hotkey",{keys:["play_pause"]}),
+   B("Focus","Next track","⏭️","hotkey",{keys:["next"]}),
+   B("Focus","Mute Discord","🎙️","hotkey",{color:"#ff3d6e",keys:["ctrl","shift","f9"]}),
+   B("Focus","PC Mute","🔇","hotkey",{keys:["mute"]}),...SYS()]},
+ {name:"Work",icon:"💼",color:"#ffb020",
+  sections:{Apps:{icon:"📂",color:"#ffb020"},Meetings:{icon:"📞",color:"#7c5cff"}},
+  buttons:[B("Apps","Email","📧","open_url",{target:"https://outlook.office.com/mail"}),
+   B("Apps","Calendar","📅","open_url",{target:"https://outlook.office.com/calendar"}),
+   B("Apps","Teams","👥","open_url",{color:"#7c5cff",target:"msteams:"}),
+   B("Apps","Notepad","📝","open_app",{target:{windows:"notepad.exe",mac:"TextEdit",linux:"gedit"}}),
+   B("Meetings","Mute Teams","🎙️","hotkey",{color:"#ff3d6e",keys:{windows:["ctrl","shift","m"],mac:["cmd","shift","m"],linux:["ctrl","shift","m"]}}),
+   B("Meetings","Camera","📷","hotkey",{keys:{windows:["ctrl","shift","o"],mac:["cmd","shift","o"],linux:["ctrl","shift","o"]}}),
+   B("Meetings","PC Mute","🔇","hotkey",{keys:["mute"]}),
+   B("Meetings","Lock PC","🔒","hotkey",{color:"#8a97ad",keys:{windows:["win","l"],mac:["ctrl","cmd","q"],linux:["win","l"]}})]},
+ {name:"Training",icon:"🏋️",color:"#3dffa0",
+  sections:{Music:{icon:"🎵",color:"#3dffa0"},Apps:{icon:"📱",color:"#2f8bff"},Signals:{icon:"🔔",color:"#ffb020"}},
+  buttons:[B("Music","Spotify","🎵","open_url",{color:"#3dffa0",target:"spotify:"}),
+   B("Music","Play/Pause","⏯️","hotkey",{keys:["play_pause"]}),
+   B("Music","Previous","⏮️","hotkey",{keys:["previous"]}),
+   B("Music","Next","⏭️","hotkey",{keys:["next"]}),
+   B("Music","Vol −","🔉","hotkey",{keys:["volume_down"]}),
+   B("Music","Vol +","🔊","hotkey",{keys:["volume_up"]}),
+   B("Apps","Strava","🏃","open_url",{color:"#ff3d6e",target:"https://www.strava.com/dashboard"}),
+   B("Apps","YouTube","▶️","open_url",{target:"https://www.youtube.com"}),
+   B("Signals","Round bell","🔔","sound",{file:"sounds/ding.wav"}),
+   B("Signals","Go!","📯","sound",{file:"sounds/airhorn.wav"}),
+   B("Signals","Stop","⏹️","stop_sounds",{color:"#8a97ad"})]}]};
+const COLORS=["","#7c5cff","#ff3d6e","#2f8bff","#c84dff","#ffb020","#3dffa0","#8a97ad"];
+const CNAMES={"#7c5cff":"Violet","#ff3d6e":"Red","#2f8bff":"Blue","#c84dff":"Magenta","#ffb020":"Amber","#3dffa0":"Green","#8a97ad":"Steel"};
+const TYPES={open_url:"Open link / app link",open_app:"Open program",hotkey:"Press keys",sound:"Play sound",stop_sounds:"Stop all sounds",stat:"Show live usage",command:"Run a command",type_text:"Type text",led:"Pico LED"};
+const STATS={cpu:"CPU",ram:"RAM",gpu:"GPU (NVIDIA)",disk:"Disk space used"};
+const clone=o=>JSON.parse(JSON.stringify(o));
+let cfg; try{cfg=JSON.parse(localStorage.getItem(STORE)||localStorage.getItem("phonedeck-v1"))}catch(e){}
+function normalise(c){
+  if(!c||typeof c!=="object")return null;
+  if(!Array.isArray(c.profiles)){if(!Array.isArray(c.buttons))return null;
+    const mine={name:"My layout",icon:"⭐",sections:c.sections||{},buttons:c.buttons};delete c.buttons;delete c.sections;
+    c.profiles=[...clone(STARTER).profiles,mine]}
+  if(c.profiles.length===1&&c.profiles[0].name==="Main"&&!c.profiles[0].color){c.profiles[0].name="My layout";c.profiles=[...clone(STARTER).profiles,c.profiles[0]]}
+  c.profiles.forEach(p=>{p.sections||={};p.buttons||=[];p.name||="Profile"});c.layout||="folders";return c}
+cfg=normalise(cfg)||clone(STARTER);
+let mode="test",sel=0,openGroup=null,prof=0,atProfiles=true;
+const P=()=>cfg.profiles[prof]||cfg.profiles[0];const audioFiles={};// file path -> blob url (this session only)
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const META="phonedeck-sync";
+let meta={savedAt:0,synced:false,everSynced:false};
+try{meta=Object.assign(meta,JSON.parse(localStorage.getItem(META))||{})}catch(e){}
+let device="";try{device=localStorage.getItem("phonedeck-device")||"";if(!device){device=Math.random().toString(36).slice(2,10);localStorage.setItem("phonedeck-device",device)}}catch(e){device=Math.random().toString(36).slice(2,10)}
+function saveMeta(){try{localStorage.setItem(META,JSON.stringify(meta))}catch(e){}}
+function saveLocal(){try{localStorage.setItem(STORE,JSON.stringify(cfg))}catch(e){}$("json").textContent=JSON.stringify(cfg,null,2)}
+function save(dirty=true){saveLocal();if(dirty){meta.savedAt=Date.now();meta.synced=false;saveMeta();scheduleUpload()}}
+
+const level=v=>v<60?"#00e5ff":v<85?"#ffb020":"#ff3d6e";
+const ringVars=v=>`--v:${v.toFixed(1)};--lv:${level(v)};--c:${level(v)}`;
+const sim={cpu:23,ram:58,gpu:12,disk:71};
+const okImg=s=>typeof s==="string"&&/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(s);
+const iconHtml=b=>okImg(b.image)?`<span class="i"><img class="kimg" src="${b.image}" alt=""></span>`:`<span class="i">${esc(b.icon||"⬛")}</span>`;
+const keyHtml=(b,i)=>b.type==="stat"?`<button class="key stat${mode==="edit"&&i===sel?" sel":""}" data-i="${i}" data-stat="${esc(b.stat)}" style="${ringVars(sim[b.stat]??0)}"><span class="ringwrap"><span class="ring"></span><span class="pct">${Math.round(sim[b.stat]??0)}%</span></span><span class="l">${esc(b.label)}</span></button>`:`<button class="key${mode==="edit"&&i===sel?" sel":""}" data-i="${i}" style="${b.color?`--c:${esc(b.color)}`:""}">${iconHtml(b)}<span class="l">${esc(b.label)}</span></button>`;
+function groupMap(p=P()){const g={};p.buttons.forEach((b,i)=>(g[b.group||"Controls"]||=[]).push([b,i]));return g}
+const multi=()=>true;
+const backKey=(attr,label)=>`<button class="key back" ${attr}><span class="i">‹</span><span class="l">${label}</span></button>`;
+function setBack(html){$("backSlot").innerHTML=html;$("screen").classList.toggle("hasback",!!html)}
+let svLive=null,svTimer=null;
+const SV_FAKE_WX={place:"",temp:8,code:2,day:0,hours:[["19:00",8,10,2],["20:00",7,15,3],["21:00",7,40,61],["22:00",6,60,63],["23:00",6,30,80],["00:00",5,10,3],["01:00",5,5,1],["02:00",4,5,0]].map(([time,temp,rain,code])=>({time,temp,rain,code,day:0}))};
+function svCfg(){return Object.assign({},SV_DEFAULTS,cfg.screensaver||{})}
+function renderSaverPreview(){
+  const box=$("svPrev");clearInterval(svTimer);if(svLive)svLive.stop();
+  if(mode!=="saver"){box.hidden=true;box.innerHTML="";svLive=null;return}
+  box.hidden=false;const s=svCfg();
+  if(!s.enabled){box.innerHTML='<div style="height:100%;display:grid;place-items:center;color:#7c8aa0;font:600 15px system-ui;background:#000;text-align:center;padding:20px">Screen saver is switched off</div>';return}
+  svLive=svBuild(box,s);svLive.weather(Object.assign({},SV_FAKE_WX,{place:(cfg.weather&&cfg.weather.place)||"London"}));svLive.stats({cpu:23,ram:58});
+  svTimer=setInterval(()=>svLive&&svLive.tick(),1000)}
+function renderDeck(){
+  renderSaverPreview();if(mode==="saver")return;
+  let back="";
+  const draw=h=>{$("deck").innerHTML=h;setBack(back)};
+  if(mode==="test"&&multi()&&atProfiles){
+    return draw(`<h2>Profiles</h2><div class="grid">${cfg.profiles.map((p,i)=>`<button class="key" data-p="${i}" style="${p.color?`--c:${esc(p.color)}`:""}"><span class="i">${esc(p.icon||"⭐")}</span><span class="l">${esc(p.name)}</span><span class="n">${(n=>`${n} section${n===1?"":"s"}`)(Object.keys(groupMap(p)).length)}</span></button>`).join("")}</div>`)}
+  if(mode==="test"&&cfg.layout==="folders"&&P().buttons.length){
+    const groups=groupMap();if(openGroup&&!groups[openGroup])openGroup=null;
+    if(!openGroup){if(multi())back=backKey('data-backp="1"',"Profiles");
+      return draw(`<h2>${esc(multi()?P().name:"Sections")}</h2><div class="grid">${Object.entries(groups).map(([g,items])=>{const s=P().sections[g]||{};
+      return`<button class="key" data-g="${esc(g)}" style="${s.color?`--c:${esc(s.color)}`:""}"><span class="i">${esc(s.icon||"📁")}</span><span class="l">${esc(g)}</span><span class="n">${items.length} button${items.length>1?"s":""}</span></button>`}).join("")}</div>`)}
+    back=backKey('data-back="1"',"Back");
+    return draw(`<h2>${esc(openGroup)}</h2><div class="grid">${groups[openGroup].map(([b,i])=>keyHtml(b,i)).join("")}</div>`)}
+  if(mode==="test"&&multi())back=backKey('data-backp="1"',"Profiles");
+  const groups=groupMap();
+  let h=Object.entries(groups).map(([g,items])=>`<h2>${esc(g)}</h2><div class="grid">${items.map(([b,i])=>keyHtml(b,i)).join("")}</div>`).join("");
+  if(mode==="edit")h+=`<h2>&nbsp;</h2><div class="grid"><button class="key add" id="addKey"><span class="i">+</span><span class="l">Add button</span></button></div>`;
+  if(!P().buttons.length&&mode==="test")h=`<p style="color:#7c8496;padding:20px 6px">No buttons yet. Switch to Edit to add some.</p>`;
+  draw(h);
+}
+function targetText(b){const t=b.target;return typeof t==="object"&&t?Object.entries(t).filter(([,v])=>v).map(([k,v])=>`${k}: ${v}`).join(", "):t}
+function keysText(b){const k=b.keys;if(Array.isArray(k))return k.join(" + ");if(k&&typeof k==="object")return Object.entries(k).filter(([o,v])=>v&&v.length&&o!=="linux").map(([o,v])=>`${v.join(" + ")} (${o==="mac"?"Mac":"Windows"})`).join(", ");return""}
+function describe(b){
+  switch(b.type){
+    case"open_url":return`Opens ${targetText(b)||"(no link set)"}`;
+    case"open_app":return`Launches ${targetText(b)||"(no program set)"}`;
+    case"hotkey":return`${b.hold?"Holds":"Presses"} ${keysText(b)||"(no keys set)"}${b.hold?` for ${b.hold}s`:""}`;
+    case"sound":return`Plays ${b.file||"(no file)"}`;
+    case"stop_sounds":return"Stops all sounds";
+    case"command":{const c=b.command,t=typeof c==="object"&&c?Object.entries(c).filter(([,v])=>v).map(([o,v])=>`${v} (${{windows:"Windows",mac:"Mac",linux:"Linux"}[o]})`).join(" · "):c;
+      return`Runs: ${t||"(no command set)"}${b.cwd?" — in your project folder":""}${b.show_output?". The result appears on the phone.":""}`}
+    case"type_text":return`Types: ${(b.text||"").replace(/\n/g,"⏎")||"(no text)"}${b.enter?" then Enter":""}`;
+    case"led":return`Pico LED: ${b.action||"toggle"}`;
+    case"stat":return`Shows live ${STATS[b.stat]||b.stat} usage`;}return"Unknown action"}
+let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),Math.max(1800,m.length*45))}
+
+// --- sound preview ---
+let ctx;const playing=new Set();
+function ac(){ctx||=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume();return ctx}
+function synth(name){
+  const c=ac(),g=c.createGain();g.connect(c.destination);const t=c.currentTime;const nodes=[];
+  if(/airhorn/i.test(name)){[440,554,659].forEach(f=>{const o=c.createOscillator();o.type="sawtooth";o.frequency.value=f;o.connect(g);o.start(t);o.stop(t+1.2);nodes.push(o)});g.gain.setValueAtTime(0.12,t);g.gain.setValueAtTime(0.12,t+1.05);g.gain.linearRampToValueAtTime(0,t+1.2)}
+  else if(/applause/i.test(name)){const len=c.sampleRate*2.5,buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);let p=0;for(let i=0;i<len;i++){const n=(Math.random()*2-1)*(Math.random()<.3?1:.2);p=.6*p+.4*n;d[i]=p*Math.min(1,i/(c.sampleRate*.2))*(1-i/len)*1.4}const s=c.createBufferSource();s.buffer=buf;s.connect(g);g.gain.value=.8;s.start();nodes.push(s)}
+  else{const o=c.createOscillator();o.frequency.value=1320;o.connect(g);g.gain.setValueAtTime(.4,t);g.gain.exponentialRampToValueAtTime(.001,t+1.2);o.start(t);o.stop(t+1.2);nodes.push(o)}
+  nodes.forEach(n=>{playing.add(n);n.onended=()=>playing.delete(n)});
+}
+const audioEls=new Set();
+function playSound(b){
+  const url=audioFiles[b.file];
+  if(url){const a=new Audio(url);a.volume=cfg.volume??.8;audioEls.add(a);a.onended=()=>audioEls.delete(a);a.play().catch(()=>toast("Couldn't play that file"));return true}
+  if(/airhorn|applause|ding/i.test(b.file||"")){synth(b.file);return true}
+  return false}
+function stopAll(){playing.forEach(n=>{try{n.stop()}catch(e){}});playing.clear();audioEls.forEach(a=>a.pause());audioEls.clear()}
+
+function shrinkImage(file,size=72){return new Promise((res,rej)=>{const url=URL.createObjectURL(file);const im=new Image();
+  im.onload=()=>{try{const c=document.createElement("canvas");c.width=c.height=size;const g=c.getContext("2d");
+    const s=Math.min(im.naturalWidth,im.naturalHeight),sx=(im.naturalWidth-s)/2,sy=(im.naturalHeight-s)/2;
+    g.imageSmoothingQuality="high";g.drawImage(im,sx,sy,s,s,0,0,size,size);URL.revokeObjectURL(url);
+    let d=c.toDataURL("image/webp",0.85);if(!d.startsWith("data:image/webp"))d=c.toDataURL("image/png");
+    if(d.length>12000)d=c.toDataURL("image/jpeg",0.85);res(d)}catch(e){rej(e)}};
+  im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("not an image this browser can open"))};im.src=url})}
+const deckClick=e=>{
+  if(e.target.closest("#addKey")){P().buttons.push({group:P().buttons.at(-1)?.group||"Controls",label:"New button",icon:"⭐",type:"open_url",target:""});sel=P().buttons.length-1;save();renderDeck();renderEditor();$("f_label")?.select();return}
+  const pg=e.target.closest(".key[data-p]");if(pg){prof=+pg.dataset.p;atProfiles=false;openGroup=null;renderDeck();return}
+  if(e.target.closest(".key[data-backp]")){atProfiles=true;openGroup=null;renderDeck();return}
+  const sg=e.target.closest(".key[data-g]");if(sg){openGroup=sg.dataset.g;renderDeck();return}
+  if(e.target.closest(".key[data-back]")){openGroup=null;renderDeck();return}
+  const k=e.target.closest(".key[data-i]");if(!k)return;const i=+k.dataset.i,b=P().buttons[i];
+  if(mode==="edit"){sel=i;renderDeck();renderEditor();return}
+  if(b.confirm&&mode==="test"&&!k.dataset.armed){k.dataset.armed="1";k.classList.add("armed");const l=k.querySelector(".l");l.textContent="Tap again";
+    setTimeout(()=>{if(k.dataset.armed){delete k.dataset.armed;k.classList.remove("armed");l.textContent=b.label}},3000);return}
+  if(k.dataset.armed){delete k.dataset.armed;k.classList.remove("armed");k.querySelector(".l").textContent=b.label}
+  if(b.type==="stat"){toast(`${describe(b)}. These numbers are made up here; the deck shows real ones.`);return}
+  k.classList.add("ok");setTimeout(()=>k.classList.remove("ok"),300);
+  if(b.type==="sound"){toast(playSound(b)?`▶ ${b.file}`:`${describe(b)} — attach the file in Edit to hear it here`)}
+  else if(b.type==="stop_sounds"){stopAll();toast("Stopped all sounds")}
+  else toast(describe(b));
+};
+$("deck").addEventListener("click",deckClick);$("backSlot").addEventListener("click",deckClick);
+
+// --- editor ---
+const TZS=[["","(none)"],["Europe/London","London"],["Europe/Rome","Rome / Milan"],["Europe/Paris","Paris"],["Europe/Berlin","Berlin"],["America/New_York","New York"],["America/Chicago","Chicago"],["America/Los_Angeles","Los Angeles"],["America/Sao_Paulo","São Paulo"],["Asia/Dubai","Dubai"],["Asia/Kolkata","India"],["Asia/Singapore","Singapore"],["Asia/Shanghai","China"],["Asia/Tokyo","Tokyo"],["Australia/Sydney","Sydney"],["UTC","UTC"]];
+function renderSaverSettings(ed){
+  const s=svCfg(),w=cfg.weather||{};
+  const chk=(id,label,on,hint)=>`<label class="chk"><input type="checkbox" id="${id}"${on?" checked":""}> ${label}</label>${hint?`<p class="hint" style="margin:0 0 0 32px">${hint}</p>`:""}`;
+  ed.innerHTML=`<h3>Screen saver</h3><p class="hint" style="margin-top:0">Shown after a while without a touch, on a black screen to save the phone's battery. Tap to wake. The preview on the left updates live.</p>
+   ${chk("sv_on","Use the screen saver",s.enabled)}
+   <label for="sv_after">Start after</label><select id="sv_after">${[[30,"30 seconds"],[60,"1 minute"],[120,"2 minutes"],[300,"5 minutes"],[600,"10 minutes"],[1800,"30 minutes"]].map(([v,t])=>`<option value="${v}"${+s.after===v?" selected":""}>${t}</option>`).join("")}</select>
+   <label>Clock style</label><div class="stylepick">${SV_STYLES.map(([k,t])=>`<button type="button" data-style="${k}" class="${s.style===k?"on":""}">${t}</button>`).join("")}</div>
+   <label>Colour</label><div class="swatches">${SV_COLORS.map(([c,n])=>`<button class="sw${s.color===c?" on":""}" data-svc="${c}" aria-label="${n}" title="${n}" style="background:${c}"></button>`).join("")}
+     <input type="color" id="sv_color" value="${esc(s.color)}" style="width:44px;height:36px;padding:0;border-radius:10px" aria-label="Any colour"></div>
+   <label for="sv_glow">Brightness</label><input id="sv_glow" type="range" min="0.25" max="1" step="0.05" value="${s.glow}" style="padding:0">
+   <label>Show</label>
+   ${chk("sv_date","Date",s.date)}${chk("sv_sec","Seconds",s.seconds)}${chk("sv_12","12-hour clock (AM/PM)",s.h12)}
+   ${chk("sv_wx","Weather for the next hours",s.weather,"Python deck only (needs internet). Not on the Pico.")}
+   <div class="row"><div><label for="sv_place">Town</label><input id="sv_place" value="${esc(w.place||"London")}" placeholder="e.g. London"></div>
+   <div><label for="sv_hours">Hours shown</label><select id="sv_hours">${[0,4,6,8].map(v=>`<option value="${v}"${+s.hours===v?" selected":""}>${v||"Only now"}</option>`).join("")}</select></div></div>
+   ${chk("sv_stats","PC usage (CPU and RAM)",s.stats,"Python deck only.")}
+   ${chk("sv_stars","Starfield background",s.stars,"Slowly drifting stars. Uses a little more battery.")}
+   <label for="sv_msg">Message (optional)</label><input id="sv_msg" maxlength="28" value="${esc(s.message)}" placeholder="e.g. ON AIR, Do not disturb">
+   <div class="row"><div><label for="sv_wl">Second clock label</label><input id="sv_wl" maxlength="16" value="${esc(s.worldLabel)}" placeholder="e.g. Milan"></div>
+   <div><label for="sv_tz">Time zone</label><select id="sv_tz">${TZS.map(([z,n])=>`<option value="${z}"${s.worldTz===z?" selected":""}>${n}</option>`).join("")}</select></div></div>
+   <div class="btns"><button class="b acc" id="sv_full">Preview full screen</button></div>`;
+  const setS=(k,v)=>{cfg.screensaver=Object.assign(svCfg(),{[k]:v});save();renderSaverPreview()};
+  const o=(id,ev,fn)=>{const e=$(id);if(e)e.addEventListener(ev,fn)};
+  o("sv_on","change",e=>setS("enabled",e.target.checked));
+  o("sv_after","change",e=>setS("after",+e.target.value));
+  ed.querySelectorAll("[data-style]").forEach(b=>b.onclick=()=>{setS("style",b.dataset.style);ed.querySelectorAll("[data-style]").forEach(x=>x.classList.toggle("on",x===b))});
+  ed.querySelectorAll("[data-svc]").forEach(b=>b.onclick=()=>{setS("color",b.dataset.svc);$("sv_color").value=b.dataset.svc;ed.querySelectorAll("[data-svc]").forEach(x=>x.classList.toggle("on",x===b))});
+  o("sv_color","input",e=>{setS("color",e.target.value);ed.querySelectorAll("[data-svc]").forEach(x=>x.classList.remove("on"))});
+  o("sv_glow","input",e=>setS("glow",+e.target.value));
+  o("sv_date","change",e=>setS("date",e.target.checked));o("sv_sec","change",e=>setS("seconds",e.target.checked));o("sv_12","change",e=>setS("h12",e.target.checked));
+  o("sv_wx","change",e=>setS("weather",e.target.checked));o("sv_hours","change",e=>setS("hours",+e.target.value));
+  o("sv_stats","change",e=>setS("stats",e.target.checked));o("sv_stars","change",e=>setS("stars",e.target.checked));
+  o("sv_msg","input",e=>setS("message",e.target.value.trim()));
+  o("sv_wl","input",e=>setS("worldLabel",e.target.value.trim()));o("sv_tz","change",e=>setS("worldTz",e.target.value));
+  o("sv_place","change",e=>{const v=e.target.value.trim();cfg.weather=Object.assign({},cfg.weather||{},{place:v||"London",enabled:true});delete cfg.weather.latitude;delete cfg.weather.longitude;save();renderSaverPreview()});
+  o("sv_full","click",()=>{const f=document.createElement("div");f.id="svFull";document.body.append(f);const live=svBuild(f,svCfg());
+    live.weather(Object.assign({},SV_FAKE_WX,{place:(cfg.weather&&cfg.weather.place)||"London"}));live.stats({cpu:23,ram:58});
+    const t=setInterval(()=>live.tick(),1000);f.addEventListener("click",()=>{clearInterval(t);live.stop();f.remove()});
+    try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch(e){}});
+}
+function renderEditor(){
+  const ed=$("editor");
+  if(mode==="saver")return renderSaverSettings(ed);
+  if(mode==="test"){ed.innerHTML=`<h3>Testing</h3><p class="empty" style="margin:0">Pick a profile, then a section, then tap any button. Switch to <b>Edit</b> to change, add, move or delete buttons.</p>
+   <label for="vol">Soundboard volume</label><input id="vol" type="range" min="0" max="1" step="0.05" value="${cfg.volume??.8}" style="padding:0">
+   <label for="lay">Layout</label><select id="lay"><option value="folders"${cfg.layout==="folders"?" selected":""}>Sections first, then their buttons</option><option value="flat"${cfg.layout==="flat"?" selected":""}>Everything on one screen</option></select>`;
+   $("vol").oninput=e=>{cfg.volume=+e.target.value;save()};$("lay").onchange=e=>{cfg.layout=e.target.value;openGroup=null;save();renderDeck()};return}
+  const pr=P();
+  const profHtml=`<h3>Profile</h3>
+   <div class="row"><div><label for="p_pick">Editing</label><select id="p_pick">${cfg.profiles.map((p,i)=>`<option value="${i}"${i===prof?" selected":""}>${esc((p.icon?p.icon+" ":"")+p.name)}</option>`).join("")}</select></div>
+   <div><label for="p_name">Name</label><input id="p_name" value="${esc(pr.name)}"></div></div>
+   <div class="row"><div><label for="p_icon">Icon</label><input id="p_icon" value="${esc(pr.icon||"")}" maxlength="8"></div>
+   <div><label for="p_color">Colour</label><select id="p_color">${COLORS.map(c=>`<option value="${c}"${(pr.color||"")===c?" selected":""}>${c?(CNAMES[c]||c):"Cyan (default)"}</option>`).join("")}</select></div></div>
+   <div class="btns"><button class="b ghost" id="p_add">New profile</button><button class="b ghost" id="p_up">Move earlier</button><button class="b del" id="p_del">${cfg.profiles.length>1?"Delete profile":"Can't delete the last profile"}</button></div>
+   <hr style="border:0;border-top:1px solid #0002;margin:20px 0">`;
+  const wireProfile=()=>{
+    const o=(id,ev,fn)=>{const el=$(id);if(el)el.addEventListener(ev,fn)};
+    o("p_pick","change",e=>{prof=+e.target.value;sel=0;renderDeck();renderEditor()});
+    o("p_name","input",e=>{pr.name=e.target.value;save();const op=$("p_pick").options[prof];op.textContent=(pr.icon?pr.icon+" ":"")+pr.name});
+    o("p_icon","input",e=>{pr.icon=e.target.value;save()});
+    o("p_color","change",e=>{if(e.target.value)pr.color=e.target.value;else delete pr.color;save()});
+    o("p_add","click",()=>{cfg.profiles.push({name:"New profile",icon:"⭐",sections:{},buttons:[]});prof=cfg.profiles.length-1;sel=0;save();renderDeck();renderEditor();$("p_name")?.select()});
+    o("p_up","click",()=>{if(prof<1)return;[cfg.profiles[prof-1],cfg.profiles[prof]]=[cfg.profiles[prof],cfg.profiles[prof-1]];prof--;save();renderEditor()});
+    let armed=false;o("p_del","click",e=>{if(cfg.profiles.length<2)return;if(!armed){armed=true;e.target.textContent=`Tap again to delete “${pr.name}”`;return}
+      cfg.profiles.splice(prof,1);prof=Math.max(0,prof-1);sel=0;save();renderDeck();renderEditor()});
+  };
+  const b=P().buttons[sel];
+  if(!b){ed.innerHTML=profHtml+`<h3>Buttons</h3><p class="empty">Tap the + button on the phone to add the first button to this profile.</p>`;wireProfile();return}
+  const groups=[...new Set(P().buttons.map(x=>x.group||"Controls"))];
+  const t=typeof b.target==="object"&&b.target?b.target:{windows:b.target||"",mac:"",linux:""};
+  let action="";
+  if(b.type==="open_url")action=`<label for="f_target">Link</label><input id="f_target" value="${esc(typeof b.target==="string"?b.target:"")}" placeholder="discord://  ·  spotify:  ·  steam://  ·  https://…"><p class="hint">App links open the app if it's installed.</p>`;
+  if(b.type==="open_app")action=`<div class="row"><div><label for="f_win">Windows</label><input id="f_win" value="${esc(t.windows)}" placeholder="notepad.exe or full path"></div><div><label for="f_mac">Mac</label><input id="f_mac" value="${esc(t.mac)}" placeholder="App name"></div><div><label for="f_lin">Linux</label><input id="f_lin" value="${esc(t.linux)}" placeholder="command"></div></div><p class="hint">Fill in only the system you use.</p>`;
+  const kw=Array.isArray(b.keys)?b.keys:(b.keys?.windows||[]),km=Array.isArray(b.keys)?[]:(b.keys?.mac||[]);
+  if(b.type==="hotkey")action=`<div class="row"><div><label for="f_keys">Keys, joined with +</label><input id="f_keys" value="${esc(kw.join("+"))}" placeholder="ctrl+shift+f9"></div>
+   <div><label for="f_keysm">Different keys on Mac (optional)</label><input id="f_keysm" value="${esc(km.join("+"))}" placeholder="cmd+shift+m"></div></div>
+   <label for="f_hold">Hold the keys for (seconds)</label><input id="f_hold" type="number" min="0" max="10" step="0.1" inputmode="decimal" value="${esc(b.hold||"")}" placeholder="0 = just tap"><p class="hint">For games where an action needs a long press, e.g. Exit seat in Star Citizen.</p><p class="hint">Special keys: mute, volume_up, volume_down, play_pause, next, previous, f1–f24, cmd, alt, enter, space.</p>`;
+  if(b.type==="stat")action=`<label for="f_stat">Show</label><select id="f_stat">${Object.entries(STATS).map(([k,v])=>`<option value="${k}"${k===b.stat?" selected":""}>${v}</option>`).join("")}</select>
+   ${b.stat==="disk"?`<label for="f_path">Drive (optional)</label><input id="f_path" value="${esc(b.path||"")}" placeholder="C:\\  or  D:\\  or  /"><p class="hint">Leave empty for your main drive.</p>`:`<p class="hint">${b.stat==="gpu"?"GPU usage needs an NVIDIA card; other cards show a dash.":"Updates every 2 seconds on the deck."}</p>`}`;
+  const cm=typeof b.command==="object"&&b.command?b.command:{windows:b.command||"",mac:b.command||"",linux:b.command||""};
+  const cw=typeof b.cwd==="object"&&b.cwd?b.cwd:{windows:b.cwd||"",mac:b.cwd||"",linux:b.cwd||""};
+  if(b.type==="command")action=`<label for="c_win">Windows command</label><input id="c_win" value="${esc(cm.windows)}" placeholder="shutdown /s /t 5">
+   <div class="row"><div><label for="c_mac">Mac command</label><input id="c_mac" value="${esc(cm.mac)}" placeholder="pmset sleepnow"></div>
+   <div><label for="c_lin">Linux command</label><input id="c_lin" value="${esc(cm.linux)}" placeholder="systemctl suspend"></div></div>
+   <p class="hint">Fill in only the system you use. The command runs exactly as written; the phone can't change it.</p>
+   <label for="c_cwd">Run in folder (optional)</label><input id="c_cwd" value="${esc(cw.windows||cw.mac||cw.linux)}" placeholder="%USERPROFILE%\\Projects\\my-app  or  ~/Projects/my-app">
+   <label class="chk"><input type="checkbox" id="c_conf"${b.confirm?" checked":""}> Tap twice to confirm (for shut down, restart…)</label>
+   <label class="chk"><input type="checkbox" id="c_out"${b.show_output?" checked":""}> Show the result on the phone</label>
+   <label class="chk"><input type="checkbox" id="c_win2"${b.window?" checked":""}> Open in its own window (Windows, for long-running things like a dev server)</label>`;
+  if(b.type==="type_text")action=`<label for="t_text">Text to type</label><textarea id="t_text" style="min-height:80px;font:16px inherit">${esc(b.text||"")}</textarea>
+   <p class="hint">New lines are typed as Enter. Works on the Pico and the Python deck.</p>
+   <label class="chk"><input type="checkbox" id="t_enter"${b.enter?" checked":""}> Press Enter after typing</label>`;
+  if(b.type==="led")action=`<label for="l_act">LED</label><select id="l_act">${["toggle","on","off","blink"].map(a=>`<option${(b.action||"toggle")===a?" selected":""}>${a}</option>`).join("")}</select><p class="hint">The Pico's built-in light. Only works on the Pico.</p>`;
+  if(b.type==="sound")action=`<label for="f_file">Sound file name</label><input id="f_file" value="${esc((b.file||"").replace(/^sounds\//,""))}" placeholder="airhorn.wav"><p class="hint">Put the file in the sounds folder next to deck.py.</p>
+   <label for="f_pick">Attach the file to hear it here (optional)</label><input id="f_pick" type="file" accept="audio/*">${audioFiles[b.file]?`<p class="hint">Attached for this session ✓</p>`:""}`;
+  ed.innerHTML=profHtml+`<h3>Edit button</h3>
+   <div class="row"><div><label for="f_label">Label</label><input id="f_label" value="${esc(b.label)}"></div>
+   <div><label for="f_icon">Icon (an emoji or a short word)</label><input id="f_icon" value="${esc(b.icon)}" maxlength="8"></div></div>
+   <label for="f_img">Picture instead of the icon (optional)</label>
+   <div class="imgrow">${okImg(b.image)?`<img class="imgprev" src="${b.image}" alt="">`:""}<input id="f_img" type="file" accept="image/*" style="flex:1">${okImg(b.image)?`<button class="b del" id="f_imgdel" type="button">Remove</button>`:""}</div>
+   <p class="hint" id="f_imgmsg">Any photo or logo. It's shrunk to a small square so it stays light.</p>
+   <div class="row"><div><label for="f_group">Section</label><input id="f_group" list="glist" value="${esc(b.group||"")}"><datalist id="glist">${groups.map(g=>`<option value="${esc(g)}">`).join("")}</datalist></div>
+   <div><label for="f_type">Action</label><select id="f_type">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}"${k===b.type?" selected":""}>${v}</option>`).join("")}</select></div></div>
+   ${action}
+   <label>Colour</label><div class="swatches">${COLORS.map(c=>`<button class="sw${(b.color||"")===c?" on":""}" data-c="${c}" aria-label="${c||"default"}" style="background:${c||"#00e5ff"}"></button>`).join("")}</div>
+   <label>Section tile for “${esc(b.group||"Controls")}”</label><div class="row"><div><input id="s_icon" value="${esc((P().sections[b.group||"Controls"]||{}).icon||"")}" maxlength="8" placeholder="Section icon" aria-label="Section icon"></div>
+   <div><select id="s_color" aria-label="Section colour">${COLORS.map(c=>`<option value="${c}"${((P().sections[b.group||"Controls"]||{}).color||"")===c?" selected":""}>${c?(CNAMES[c]||c):"Cyan (default)"}</option>`).join("")}</select></div></div>
+   <div class="btns"><button class="b ghost" id="up">Move earlier</button><button class="b ghost" id="down">Move later</button><button class="b ghost" id="dup">Duplicate</button><button class="b del" id="del">Delete</button></div>`;
+  wireProfile();
+  const on=(id,ev,fn)=>{const el=$(id);if(el)el.addEventListener(ev,fn)};
+  const upd=()=>{save();renderDeck()};
+  const sec=()=>(P().sections[b.group||"Controls"]||={});
+  on("s_icon","input",e=>{sec().icon=e.target.value;save()});
+  on("s_color","change",e=>{if(e.target.value)sec().color=e.target.value;else delete sec().color;save()});
+  on("f_label","input",e=>{b.label=e.target.value;upd()});
+  on("f_icon","input",e=>{b.icon=e.target.value;upd()});
+  on("f_img","change",async e=>{const f=e.target.files[0];if(!f)return;$("f_imgmsg").textContent="Preparing picture…";
+    try{b.image=await shrinkImage(f);upd();renderEditor();toast("Picture added")}catch(err){$("f_imgmsg").textContent="Couldn't use that picture: "+err.message}});
+  on("f_imgdel","click",()=>{delete b.image;upd();renderEditor()});
+  on("t_text","input",e=>{b.text=e.target.value;save()});
+  on("t_enter","change",e=>{if(e.target.checked)b.enter=true;else delete b.enter;save()});
+  on("l_act","change",e=>{b.action=e.target.value;save()});
+  on("f_group","change",e=>{b.group=e.target.value.trim()||"Controls";upd();renderEditor()});
+  on("f_type","change",e=>{const ty=e.target.value;for(const k of["target","keys","file"])delete b[k];b.type=ty;
+    if(ty==="open_url")b.target="";if(ty==="open_app")b.target={windows:"",mac:"",linux:""};if(ty==="hotkey")b.keys=[];if(ty==="sound")b.file="sounds/";if(ty==="type_text")b.text="";if(ty==="led")b.action="toggle";if(ty!=="type_text"){delete b.text;delete b.enter}if(ty!=="led")delete b.action;if(ty==="stat"){b.stat="cpu";delete b.icon}if(ty==="command"){b.command={windows:"",mac:"",linux:""};}if(ty!=="command"){for(const k of["command","cwd","confirm","show_output","window"])delete b[k]}upd();renderEditor()});
+  const setCmd=()=>{b.command={windows:$("c_win").value.trim(),mac:$("c_mac").value.trim(),linux:$("c_lin").value.trim()};save()};
+  ["c_win","c_mac","c_lin"].forEach(id=>on(id,"input",setCmd));
+  on("c_cwd","input",e=>{const v=e.target.value.trim();if(v)b.cwd=v;else delete b.cwd;save()});
+  const flag=(id,key)=>on(id,"change",e=>{if(e.target.checked)b[key]=true;else delete b[key];save()});
+  flag("c_conf","confirm");flag("c_out","show_output");flag("c_win2","window");
+  on("f_target","input",e=>{b.target=e.target.value.trim();save()});
+  const setApp=()=>{b.target={windows:$("f_win").value.trim(),mac:$("f_mac").value.trim(),linux:$("f_lin").value.trim()};save()};
+  ["f_win","f_mac","f_lin"].forEach(id=>on(id,"input",setApp));
+  on("f_stat","change",e=>{b.stat=e.target.value;if(b.stat!=="disk")delete b.path;else b.path="";upd();renderEditor()});
+  on("f_path","input",e=>{b.path=e.target.value.trim();save()});
+  const split=v=>v.split("+").map(s=>s.trim().toLowerCase()).filter(Boolean);
+  const setKeys=()=>{const w=split($("f_keys").value),m=split($("f_keysm").value);b.keys=m.length?{windows:w,mac:m,linux:w}:w;save()};
+  on("f_keys","input",setKeys);
+  on("f_hold","input",e=>{const v=parseFloat(e.target.value);if(v>0)b.hold=Math.min(v,10);else delete b.hold;save()});on("f_keysm","input",setKeys);
+  on("f_file","input",e=>{const old=b.file;b.file="sounds/"+e.target.value.trim();if(audioFiles[old]&&!audioFiles[b.file]){audioFiles[b.file]=audioFiles[old]}save()});
+  on("f_pick","change",e=>{const f=e.target.files[0];if(!f)return;b.file="sounds/"+f.name;audioFiles[b.file]=URL.createObjectURL(f);save();renderEditor();toast(`Attached ${f.name}`)});
+  ed.querySelectorAll(".sw").forEach(s=>s.onclick=()=>{if(s.dataset.c)b.color=s.dataset.c;else delete b.color;upd();renderEditor()});
+  const move=d=>{const j=sel+d;if(j<0||j>=P().buttons.length)return;[P().buttons[sel],P().buttons[j]]=[P().buttons[j],P().buttons[sel]];sel=j;upd()};
+  on("up","click",()=>move(-1));on("down","click",()=>move(1));
+  on("dup","click",()=>{P().buttons.splice(sel+1,0,clone(b));sel++;upd();renderEditor()});
+  on("del","click",()=>{P().buttons.splice(sel,1);sel=Math.max(0,sel-1);upd();renderEditor()});
+}
+function setMode(m){mode=m;openGroup=null;atProfiles=true;$("fsWrap").style.display=m==="test"?"":"none";$("mTest").classList.toggle("on",m==="test");$("mEdit").classList.toggle("on",m==="edit");$("mSaver").classList.toggle("on",m==="saver");renderDeck();renderEditor()}
+$("rot").onclick=()=>{const on=document.querySelector(".wrap").classList.toggle("land");$("rot").classList.toggle("on",on);$("rot").setAttribute("aria-pressed",on)};
+const wrapEl=document.querySelector(".wrap");let wasLand=false;
+function enterFull(){wasLand=wrapEl.classList.contains("land");wrapEl.classList.remove("land");document.body.classList.add("full");openGroup=null;atProfiles=true;renderDeck();
+  try{const r=document.documentElement.requestFullscreen?.();r&&r.catch(()=>{})}catch(e){}}
+function exitFull(){document.body.classList.remove("full");if(wasLand)wrapEl.classList.add("land");
+  try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
+$("fs").onclick=enterFull;$("fsExit").onclick=exitFull;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("full"))exitFull()});
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&document.body.classList.contains("full"))exitFull()});
+$("mTest").onclick=()=>setMode("test");$("mSaver").onclick=()=>setMode("saver");$("mEdit").onclick=()=>setMode("edit");
+
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(cfg,null,2));$("copyMsg").textContent="Copied. Paste it over config.json, then restart deck.py."}catch(e){$("copyMsg").textContent="Couldn't copy automatically. Select the text below and copy it."}};
+let resetArmed=false;$("reset").onclick=()=>{if(!resetArmed){resetArmed=true;$("reset").textContent="Tap again to reset";setTimeout(()=>{resetArmed=false;$("reset").textContent="Reset to starter set"},3000);return}
+  cfg=clone(STARTER);sel=0;prof=0;atProfiles=true;openGroup=null;resetArmed=false;$("reset").textContent="Reset to starter set";save();renderDeck();renderEditor()};
+$("doImp").onclick=()=>{try{const c=normalise(JSON.parse($("imp").value));if(!c)throw 0;cfg=c;sel=0;prof=0;atProfiles=true;openGroup=null;save();renderDeck();renderEditor();$("impMsg").textContent=`Loaded ${c.profiles.length} profile${c.profiles.length>1?"s":""}.`}catch(e){$("impMsg").textContent="That doesn't look like a valid config.json."}};
+
+setInterval(()=>{for(const k in sim){const d=k==="disk"?0.05:k==="ram"?1.5:8;sim[k]=Math.max(1,Math.min(99,sim[k]+(Math.random()-.5)*2*d))}
+  document.querySelectorAll(".key[data-stat]").forEach(el=>{const v=sim[el.dataset.stat]??0;el.style.setProperty("--v",v.toFixed(1));el.style.setProperty("--lv",level(v));el.style.setProperty("--c",level(v));el.querySelector(".pct").textContent=Math.round(v)+"%"})},1500);
+// ---------- sync across devices (private to the signed-in person) ----------
+let picoMode=false,picoDirty=false,ref=null,syncOff=false,syncReady=false,awaitingChoice=false,uploading=false,uploadAgain=false,upTimer=null,remoteSeen=null,deferredRemote=null;
+function status(text,cls){const s=$("syncStatus");s.textContent=text;s.className="sync"+(cls?" "+cls:"")}
+function scheduleUpload(){if(picoMode){picoDirty=true;status("Unsaved changes - tap Save to Pico","busy");return}if(!ref||!syncReady||awaitingChoice){if(syncOff)status("Saved on this device only","off");return}
+  status("Saving…","busy");clearTimeout(upTimer);upTimer=setTimeout(upload,700)}
+async function upload(){if(uploading){uploadAgain=true;return}uploading=true;
+  const body={json:JSON.stringify(cfg),savedAt:meta.savedAt||Date.now(),device};
+  try{await ref.set(body);remoteSeen=body;meta.synced=true;meta.everSynced=true;saveMeta();status("Synced across your devices ✓","ok")}
+  catch(e){status(e&&e.code==="quota_exceeded"?"Sync storage is full - saved on this device only":"Couldn't sync right now - saved on this device, will retry","off");
+    if(!e||e.code==="unavailable")setTimeout(scheduleUpload,4000)}
+  finally{uploading=false;if(uploadAgain){uploadAgain=false;upload()}}}
+function adopt(body){let c=null;try{c=normalise(JSON.parse(body.json))}catch(e){}if(!c)return;
+  cfg=c;meta.savedAt=body.savedAt||Date.now();meta.synced=true;meta.everSynced=true;saveMeta();saveLocal();
+  if(!cfg.profiles[prof])prof=0;if(!P().buttons[sel])sel=0;
+  const typing=document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#editor")&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+  renderDeck();if(typing)deferredRemote=true;else renderEditor()}
+document.addEventListener("focusout",()=>{if(deferredRemote){deferredRemote=null;setTimeout(()=>{if(!document.activeElement||!document.activeElement.closest("#editor"))renderEditor()},50)}});
+const isStarter=()=>JSON.stringify(cfg)===JSON.stringify(normalise(clone(STARTER)));
+function onRemote(snap){
+  if(!snap.exists){ // nothing synced yet: this device's layout becomes the synced one
+    if(!syncReady){syncReady=true;meta.savedAt=meta.savedAt||Date.now();upload()}return}
+  let body=snap.data();if(body&&typeof body.json!=="string"&&body.cfg&&typeof body.cfg==="object")body={json:JSON.stringify(body.cfg),savedAt:body.savedAt,device:body.device};
+  if(!body||typeof body.json!=="string")return;
+  if(remoteSeen&&body.savedAt===remoteSeen.savedAt&&body.device===remoteSeen.device&&body.json===remoteSeen.json){
+    if(!snap.metadata.hasPendingWrites&&!awaitingChoice&&!uploading)status("Synced across your devices ✓","ok");return}
+  remoteSeen=body;
+  const same=body.json===JSON.stringify(cfg);
+  if(!syncReady){syncReady=true;
+    if(same){meta.synced=true;meta.everSynced=true;meta.savedAt=body.savedAt;saveMeta();status("Synced across your devices ✓","ok");return}
+    if(!meta.synced&&!isStarter()){awaitingChoice=true;$("syncBanner").hidden=false;
+      $("syncBannerText").textContent=meta.everSynced?"You changed things here while this device was offline. Which version do you want everywhere?"
+        :"This browser has a layout from before syncing was added. Which one do you want to keep on all your devices?";
+      status("Waiting for your choice","busy");return}
+    adopt(body);status("Synced across your devices ✓","ok");return}
+  if(awaitingChoice)return;
+  if(!meta.synced&&(meta.savedAt||0)>(body.savedAt||0)){scheduleUpload();return}
+  if(same){meta.synced=true;saveMeta();return}
+  if((body.savedAt||0)>=(meta.savedAt||0)||meta.synced){adopt(body);status("Updated from another device ✓","ok")}
+}
+$("keepLocal").onclick=()=>{awaitingChoice=false;$("syncBanner").hidden=true;meta.savedAt=Date.now();saveMeta();upload()};
+$("useRemote").onclick=()=>{awaitingChoice=false;$("syncBanner").hidden=true;if(remoteSeen)adopt(remoteSeen);status("Synced across your devices ✓","ok")};
+async function startSync(){
+  const timer=setTimeout(()=>{if(!syncReady)status("Can't reach sync yet - your changes are saved on this device","off")},10000);
+  let db=null,user=null;
+  try{[db,user]=await Promise.all([window.claude?.use?.("db"),window.claude?.use?.("user")])}catch(e){}
+  const uid=user?await user.id().catch(()=>null):null;
+  if(!db||!uid){clearTimeout(timer);syncOff=true;status("Saved on this device only (sign in to claude.ai to sync)","off");return}
+  try{ref=db.doc("data/users/"+uid+"/designer")}catch(e){clearTimeout(timer);status("Saved on this device only","off");return}
+  ref.onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(timer);onRemote(s)},
+    e=>{clearTimeout(timer);status(e&&e.code==="revoked"?"Sync stopped - saved on this device only":"Sync unavailable - saved on this device only","off")});
+}
+async function loadFromPico(){
+  const r=await fetch("/config",{cache:"no-store"});const c=normalise(await r.json());if(!c)throw new Error("The Pico's config.json isn't valid");
+  cfg=c;prof=0;sel=0;openGroup=null;atProfiles=true;picoDirty=false;saveLocal();renderDeck();renderEditor();
+  status("Editing the buttons on your Pico","ok")}
+async function startPico(){
+  try{const r=await fetch("/pico-info",{cache:"no-store"});const j=await r.json();if(!j.pico)throw 0}catch(e){syncOff=true;status("Saved on this device only","off");return}
+  picoMode=true;$("picoBar").hidden=false;
+  try{$("picoPin").value=localStorage.getItem("pico-pin")||""}catch(e){}
+  try{await loadFromPico()}catch(e){status("Couldn't load the Pico's buttons: "+e.message,"off")}
+  $("picoSave").onclick=async()=>{const pin=$("picoPin").value.trim();if(!pin){status("Enter your PIN first","off");$("picoPin").focus();return}
+    status("Saving to the Pico…","busy");
+    try{const r=await fetch("/settings",{method:"POST",body:JSON.stringify({pin,config:JSON.stringify(cfg)})});const j=await r.json();
+      if(!j.ok)throw new Error(j.error||"Failed");try{localStorage.setItem("pico-pin",pin)}catch(e){}
+      picoDirty=false;status("Saved to the Pico ✓ - open the deck to use it","ok")}
+    catch(e){status("Not saved: "+e.message,"off")}};
+  $("picoReload").onclick=async()=>{if(picoDirty&&$("picoReload").dataset.armed!=="1"){$("picoReload").dataset.armed="1";$("picoReload").textContent="Tap again - unsaved changes will be lost";return}
+    $("picoReload").dataset.armed="";$("picoReload").textContent="Reload from Pico";try{await loadFromPico()}catch(e){status("Couldn't load: "+e.message,"off")}};
+  window.addEventListener("beforeunload",e=>{if(picoDirty){e.preventDefault();e.returnValue=""}});
+}
+save(false);renderDeck();renderEditor();
+if(location.protocol==="http:")startPico();else startSync();
+}
+</script></body></html>
