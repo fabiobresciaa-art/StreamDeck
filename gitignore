@@ -1,0 +1,10 @@
+# Private or generated files - never upload
+pico-deck/settings.toml
+pico-deck/usb_drive_on
+phone-deck/token.txt
+token.txt
+deck.log
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
