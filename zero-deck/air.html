@@ -1,0 +1,223 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#04060b">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Air mouse</title>
+<style>
+ :root{--c:#00e5ff}
+ *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+ html,body{margin:0;height:100%;background:#04060b;color:#d8f6ff;font:16px/1.45 system-ui,sans-serif;overflow:hidden;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+ body{background:radial-gradient(120% 80% at 50% 0%,#0b2236 0%,#04060b 60%);display:flex;flex-direction:column;
+  padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 14px)}
+ #top{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+ #top a{color:#7fefff;text-decoration:none;font:600 15px system-ui;border:1px solid #00e5ff55;border-radius:10px;padding:6px 12px}
+ #top b{font:700 15px/1 system-ui;letter-spacing:.3em;color:#fff;text-shadow:0 0 12px #00e5ff}
+ #st{margin-left:auto;font:600 12px system-ui;color:#3dffa0}#st.bad{color:#ff6b8b}
+ #stage{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0}
+ h1{font:700 22px system-ui;margin:4px 0;color:#fff}
+ p{margin:0;color:#9fb6c6}
+ .big{display:block;width:100%;padding:18px;border-radius:16px;border:1px solid var(--c);color:#fff;font:700 18px system-ui;letter-spacing:.06em;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c) 26%,#0b1220),#070b14);box-shadow:0 0 22px -6px var(--c),inset 0 0 18px color-mix(in srgb,var(--c) 20%,transparent)}
+ .big:active{transform:scale(.98)}
+ .row{display:flex;gap:10px}.row>*{flex:1}
+ .btn{padding:14px 8px;border-radius:14px;border:1px solid color-mix(in srgb,var(--c) 60%,transparent);background:#0b1220;color:#e8fbff;font:700 14px system-ui}
+ .btn.on{background:color-mix(in srgb,var(--c) 34%,#0b1220);box-shadow:0 0 18px -4px var(--c)}
+ .scr{position:relative;align-self:center;width:min(100%,340px);aspect-ratio:16/9;border:1px solid #00e5ff88;border-radius:10px;
+  background:repeating-linear-gradient(0deg,#00e5ff0d 0 1px,transparent 1px 24px),repeating-linear-gradient(90deg,#00e5ff0d 0 1px,transparent 1px 24px),#050b14;
+  box-shadow:0 0 26px -10px #00e5ff}
+ .scr i{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#ff3df0;box-shadow:0 0 14px #ff3df0,0 0 4px #fff;left:50%;top:50%}
+ .scr em{position:absolute;width:22px;height:22px;border:2px solid #ffb020;font-style:normal}
+ .scr em.tl{left:-2px;top:-2px;border-right:0;border-bottom:0}.scr em.br{right:-2px;bottom:-2px;border-left:0;border-top:0}
+ .scr em.hot{box-shadow:0 0 14px #ffb020}
+ #click{flex:1;min-height:120px;border-radius:22px;border:1px solid #00e5ff;display:grid;place-items:center;text-align:center;
+  background:radial-gradient(circle at 50% 50%,#00e5ff22,#070b14 70%);box-shadow:inset 0 0 40px #00e5ff22,0 0 24px -8px #00e5ff;
+  font:800 26px system-ui;letter-spacing:.25em;color:#fff;touch-action:none}
+ #click small{display:block;font:500 12px system-ui;letter-spacing:0;color:#8fb3c6;margin-top:6px}
+ #click.down{background:radial-gradient(circle,#00e5ff55,#070b14 70%)}
+ label.sl{display:flex;align-items:center;gap:10px;font:600 13px system-ui;color:#8fa6b8}label.sl input{flex:1;accent-color:#00e5ff}
+ .read{font:600 12px ui-monospace,monospace;color:#7fefff;text-align:center}
+ .warn{border:1px solid #ff3d6e;border-radius:14px;padding:12px;background:#1d061088;color:#ffd0dc}
+ .warn b{color:#fff}
+ ol{margin:0;padding-left:20px;color:#c4dbe4}li{margin:4px 0}
+ a.lk{color:#7fefff}
+</style></head><body>
+<div id="top"><a id="back" href="/">&lsaquo; Deck</a><b>AIR MOUSE</b><span id="st"></span></div>
+<div id="stage"></div>
+<script>
+const Q = new URLSearchParams(location.search);
+let TOKEN = Q.get("token") || "";
+try { if (TOKEN) localStorage.setItem("air-token", TOKEN); else TOKEN = localStorage.getItem("air-token") || ""; } catch (e) {}
+try { const b = Q.get("back"); if (b) localStorage.setItem("air-back", b); document.getElementById("back").href = b || localStorage.getItem("air-back") || "/"; } catch (e) {}
+const stage = document.getElementById("stage"), st = document.getElementById("st");
+const D2R = Math.PI / 180;
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function status(t, bad) { st.textContent = t || ""; st.className = bad ? "bad" : ""; }
+const wrap = a => { a = (a + 540) % 360 - 180; return a === -180 ? 180 : a; };
+
+// ---- sending: an open WebSocket (fast), or one request at a time; newest position wins ----
+let ops = [], busy = false, ws = null, wsOk = false, wsTries = 0, frame = 0;
+function op(o) {
+  const last = ops[ops.length - 1];
+  if (o[0] === "a" && last && last[0] === "a") { last[1] = o[1]; last[2] = o[2]; } else ops.push(o);
+  flush();
+}
+function wsStart() {
+  if (ws || wsTries > 2 || !("WebSocket" in window)) return;
+  try { ws = new WebSocket("wss://" + location.host + "/ws?token=" + encodeURIComponent(TOKEN)); } catch (e) { wsTries++; ws = null; return; }
+  const me = ws;
+  ws.onopen = () => { wsOk = true; wsTries = 0; flush(); };
+  ws.onclose = () => { if (ws !== me) return; if (!wsOk) wsTries++; ws = null; wsOk = false; setTimeout(wsStart, 1000); };
+  ws.onmessage = e => { try { const j = JSON.parse(e.data); if (j.error) status(j.error, true); } catch (x) {} };
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden && ws) { const w = ws; ws = null; wsOk = false; w.close(); } else wsStart(); });
+async function flush() {
+  if (!ops.length) return;
+  if (wsOk) {
+    if (!frame) frame = requestAnimationFrame(() => {
+      frame = 0;
+      if (!wsOk) return flush();
+      if (ws.bufferedAmount > 256) return flush();
+      const send = ops; ops = []; ws.send(JSON.stringify({ ops: send }));
+    });
+    return;
+  }
+  if (busy) return;
+  const send = ops; ops = []; busy = true;
+  try {
+    const r = await fetch(`/mouse?token=${encodeURIComponent(TOKEN)}`, { method: "POST", body: JSON.stringify({ ops: send }) });
+    const j = await r.json(); if (!j.ok) status(j.error || "Mouse error", true); else if (st.className) status("");
+  } catch (e) { status("Can't reach the deck", true); }
+  busy = false; if (ops.length) flush();
+}
+
+// ---- reading the phone's angle ----
+let ori = null, gotEvent = false;
+function onOri(e) { if (e.alpha == null) return; gotEvent = true; ori = [e.alpha, e.beta, e.gamma]; tick(); }
+function pointing(axis) {  // direction the phone points, as [yaw, pitch] in degrees
+  const a = ori[0] * D2R, b = ori[1] * D2R, g = ori[2] * D2R;
+  const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cg = Math.cos(g), sg = Math.sin(g);
+  const v = axis === "back" ? [-(ca * sg + sa * sb * cg), -(sa * sg - ca * sb * cg), -cb * cg]   // camera end
+                            : [-sa * cb, ca * cb, sb];                                          // top edge
+  return [Math.atan2(v[0], v[1]) / D2R, Math.asin(Math.max(-1, Math.min(1, v[2]))) / D2R];
+}
+function bestAxis() {
+  const t = pointing("top"), k = pointing("back");
+  return Math.abs(t[1]) <= Math.abs(k[1]) ? "top" : "back";  // whichever points more level at the screen
+}
+
+let CAL = null, mode = "start", calStep = 0, tl = null, axis = "top";
+try { CAL = JSON.parse(localStorage.getItem("air-cal") || "null"); } catch (e) {}
+let smooth = 0.25; try { smooth = +(localStorage.getItem("air-smooth") || 0.25); } catch (e) {}
+let sx = 0.5, sy = 0.5, sentX = -1, sentY = -1, paused = false, freezeUntil = 0, dot = null, readout = null;
+
+function target() {
+  const [yaw, pitch] = pointing(CAL.axis);
+  return [Math.max(0, Math.min(1, wrap(yaw - CAL.y0) / CAL.ys)), Math.max(0, Math.min(1, (pitch - CAL.p0) / CAL.ps))];
+}
+function tick() {
+  if (mode === "cal" && readout) {
+    const p = pointing(calStep === 0 ? bestAxis() : axis);
+    readout.textContent = `turn ${p[0].toFixed(1)}°   tilt ${p[1].toFixed(1)}°`;
+  }
+  if (mode !== "live" || !CAL) return;
+  const [tx, ty] = target();
+  const d = Math.hypot(tx - sx, ty - sy), k = Math.min(1, (1 - smooth) * 0.5 + d * 10);
+  sx += (tx - sx) * k; sy += (ty - sy) * k;
+  if (dot) { dot.style.left = (sx * 100) + "%"; dot.style.top = (sy * 100) + "%"; }
+  if (paused || performance.now() < freezeUntil) return;
+  if (Math.abs(sx - sentX) + Math.abs(sy - sentY) < 0.0008) return;
+  sentX = sx; sentY = sy;
+  op(["a", +sx.toFixed(4), +sy.toFixed(4)]);
+}
+
+// ---- screens ----
+async function start() {
+  if (!window.isSecureContext) return showStart("This page has to be opened over https. Go back to the deck and tap Air mouse again.");
+  try {
+    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+      const r = await DeviceOrientationEvent.requestPermission();
+      if (r !== "granted") return showStart("Motion access was refused. Close this page completely, open it again and tap Allow.");
+    }
+  } catch (e) { return showStart("Couldn't ask for motion access: " + e.message); }
+  window.addEventListener("deviceorientation", onOri);
+  wsTries = 0; wsStart();
+  try { if (navigator.wakeLock) await navigator.wakeLock.request("screen"); } catch (e) {}
+  setTimeout(() => { if (!gotEvent) showStart("No motion data from the phone. Check the certificate is trusted (see below) and try again."); }, 1500);
+  CAL ? showLive() : showCal();
+}
+function showStart(problem) {
+  mode = "start"; stage.innerHTML = "";
+  stage.append(el("h1", null, "Point the phone, move the mouse"));
+  stage.append(el("p", null, "Hold the phone like a TV remote with the top edge (or the camera) pointing at your screen. A quick calibration tells the deck where your screen's corners are."));
+  if (problem) { const w = el("div", "warn"); w.append(el("b", null, "Problem: "), document.createTextNode(problem)); stage.append(w); }
+  const go = el("button", "big", "START"); go.onclick = start; stage.append(go);
+  const help = el("div"); help.append(el("p", null, "If it can't read the motion sensors:"));
+  const ol = el("ol");
+  for (const s of ["Open the deck in Safari and tap Air mouse, then Install certificate.",
+                   "iPhone Settings: General, VPN & Device Management, Phone Deck CA, Install.",
+                   "Settings: General, About, Certificate Trust Settings: turn on Phone Deck CA.",
+                   "Come back here and tap START."]) ol.append(el("li", null, s));
+  help.append(ol); stage.append(help);
+}
+function showCal() {
+  mode = "cal"; calStep = 0; tl = null; stage.innerHTML = ""; status("");
+  stage.append(el("h1", null, "Calibrate"));
+  const msg = el("p"); stage.append(msg);
+  const scr = el("div", "scr"); const c1 = el("em", "tl"), c2 = el("em", "br"); scr.append(c1, c2); stage.append(scr);
+  readout = el("div", "read", "…"); stage.append(readout);
+  const set = el("button", "big", "SET"); stage.append(set);
+  const draw = () => {
+    c1.classList.toggle("hot", calStep === 0); c2.classList.toggle("hot", calStep === 1);
+    msg.textContent = calStep === 0 ? "1 of 2: point at the TOP-LEFT corner of your computer screen, then tap SET."
+                                    : "2 of 2: now point at the BOTTOM-RIGHT corner, then tap SET.";
+  };
+  set.onclick = () => {
+    if (!ori) return status("No motion data yet", true);
+    if (calStep === 0) { axis = bestAxis(); tl = pointing(axis); calStep = 1; draw(); return; }
+    const br = pointing(axis), ys = wrap(br[0] - tl[0]), ps = br[1] - tl[1];
+    if (Math.abs(ys) < 2 || Math.abs(ps) < 1.5) { status("Corners too close - try again", true); calStep = 0; return draw(); }
+    CAL = { axis, y0: tl[0], ys, p0: tl[1], ps };
+    try { localStorage.setItem("air-cal", JSON.stringify(CAL)); } catch (e) {}
+    showLive();
+  };
+  draw();
+}
+function showLive() {
+  mode = "live"; readout = null; stage.innerHTML = ""; status("Ready");
+  const scr = el("div", "scr"); dot = el("i"); scr.append(dot); stage.append(scr);
+  const click = el("div"); click.id = "click"; click.innerHTML = "CLICK<small>tap = left click &middot; hold = right click</small>";
+  let timer = null, fired = false;
+  click.addEventListener("touchstart", e => {
+    e.preventDefault(); click.classList.add("down"); fired = false; freezeUntil = performance.now() + 60000;  // hold still while tapping
+    timer = setTimeout(() => { fired = true; op(["c", "right"]); click.classList.remove("down"); }, 550);
+  }, { passive: false });
+  const end = e => { e.preventDefault(); clearTimeout(timer); click.classList.remove("down");
+    if (!fired) op(["c", "left"]); freezeUntil = performance.now() + 150; };
+  click.addEventListener("touchend", end, { passive: false });
+  click.addEventListener("touchcancel", () => { clearTimeout(timer); click.classList.remove("down"); freezeUntil = 0; });
+  stage.append(click);
+  const r1 = el("div", "row");
+  const drag = el("button", "btn", "Hold to drag");
+  drag.addEventListener("touchstart", e => { e.preventDefault(); drag.classList.add("on"); op(["d", "left"]); }, { passive: false });
+  const dragEnd = e => { e.preventDefault(); if (drag.classList.contains("on")) { drag.classList.remove("on"); op(["u", "left"]); } };
+  drag.addEventListener("touchend", dragEnd, { passive: false }); drag.addEventListener("touchcancel", dragEnd, { passive: false });
+  const pause = el("button", "btn", "Pause");
+  pause.onclick = () => { paused = !paused; pause.classList.toggle("on", paused); pause.textContent = paused ? "Paused" : "Pause"; status(paused ? "Paused" : "Ready"); };
+  r1.append(drag, pause); stage.append(r1);
+  const r2 = el("div", "row");
+  const centre = el("button", "btn", "Re-centre");
+  centre.onclick = () => { if (!ori) return; const [yaw, pitch] = pointing(CAL.axis);
+    CAL.y0 = wrap(yaw - CAL.ys / 2); CAL.p0 = pitch - CAL.ps / 2;
+    try { localStorage.setItem("air-cal", JSON.stringify(CAL)); } catch (e) {} status("Centred"); };
+  const recal = el("button", "btn", "Calibrate");
+  recal.onclick = showCal;
+  r2.append(centre, recal); stage.append(r2);
+  const sl = el("label", "sl"); sl.append("Fast");
+  const rg = el("input"); rg.type = "range"; rg.min = 0; rg.max = 0.9; rg.step = 0.05; rg.value = smooth;
+  rg.oninput = () => { smooth = +rg.value; try { localStorage.setItem("air-smooth", smooth); } catch (e) {} };
+  sl.append(rg, "Steady"); stage.append(sl);
+  stage.append(el("p", "read", "Tip: point at the middle of the screen and tap Re-centre if it drifts."));
+}
+showStart();
+</script></body></html>

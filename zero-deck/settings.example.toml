@@ -1,0 +1,22 @@
+# Phone Deck settings for the Raspberry Pi Zero.
+# Copy this file to settings.toml, fill it in, then run: sudo bash setup.sh
+
+# "hotspot" = the Zero makes its own Wi-Fi for your iPhone (use this at work)
+# "home"    = the Zero stays on your normal Wi-Fi; the phone opens http://<zero-name>.local
+DECK_WIFI_MODE = "hotspot"
+
+# Hotspot name and password (at least 8 characters)
+DECK_WIFI_NAME = "PhoneDeckZero"
+DECK_WIFI_PASSWORD = "change-me-123"
+
+# PIN to change buttons from the phone (Settings page and Edit buttons)
+DECK_PIN = "0000"
+
+# Keyboard layout of the computer it's plugged into: "uk", "us" or "it"
+DECK_LAYOUT = "uk"
+
+# "windows" or "mac"
+DECK_OS = "windows"
+
+# The green light: "auto" works on Zero boards. Use "true"/"false" if on/off are swapped.
+DECK_LED_INVERT = "auto"

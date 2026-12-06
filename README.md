@@ -2,7 +2,8 @@
 
 Turn an old iPhone (even one with a broken screen edge) into a futuristic **Stream Deck**: big neon
 buttons in Safari that open apps, press shortcuts, play sounds, run commands, type text and show
-PC usage. There's also a Files tool, a Keyboard tool and an OLED-friendly screen saver.
+PC usage. There's also a Files tool, a Keyboard tool, a Mouse pad, an Air mouse (point the phone at the screen)
+and an OLED-friendly screen saver.
 
 There are three ways to run it, and all of them use the same button layout (`config.json`):
 
@@ -14,6 +15,10 @@ There are three ways to run it, and all of them use the same button layout (`con
 | Ready after plug-in | Starts with Windows | ~2 seconds | ~40 seconds |
 | Good for | Home PC | Work laptop with VPN / no installs | Same as the Pico, if you have a Zero |
 | Sounds, PC usage, Files, weather | ✅ | ❌ (keyboard only) | ❌ (keyboard only) |
+| Keyboard tool, 🖱️ Mouse pad | ✅ | ✅ | ✅ |
+| 🎯 Air mouse (point the phone) | ✅ | ✅ with the ZIG SIM app | ✅ |
+| 💡 Board LED | ❌ | ✅ | ✅ |
+| 🎮 Joypad, 🏎️ F1 wheel (Xbox controller for games) | ✅ Windows | ❌ | ❌ |
 | Edit buttons from the phone | Designer | ✅ built in (PIN) | ✅ built in (PIN) |
 
 ## Folders
@@ -22,6 +27,7 @@ There are three ways to run it, and all of them use the same button layout (`con
 phone-deck/        Python deck for your own PC
   deck.py          the deck server: run this
   qr.py, qr_window.py, Show QR.pyw   QR code window to connect the phone
+  devcert.py       makes the HTTPS certificate for the Air mouse
   config.json      your buttons, profiles and settings
   sounds/          soundboard files (.wav / .mp3)
   README.md        full guide
@@ -36,7 +42,8 @@ pico-deck/         Copy everything in here onto the Pico's CIRCUITPY drive
   PICO-SETUP.md    full guide
 zero-deck/         Copy this folder onto the Raspberry Pi Zero, then run setup.sh
   zero_deck.py     the deck server (same deck as the Pico)
-  hid_gadget.py    makes the Zero a USB keyboard
+  hid_gadget.py    makes the Zero a USB keyboard and mouse
+  air.html         the Air mouse page
   setup.sh         one-time install: USB keyboard, hotspot, start at boot
   settings.example.toml   copy to settings.toml and fill in
   ZERO-SETUP.md    full guide
@@ -104,6 +111,7 @@ See `zero-deck/ZERO-SETUP.md` for home Wi-Fi mode, updates and troubleshooting.
 These files are private or made automatically. Don't upload them (`.gitignore` already lists them):
 - `pico-deck/settings.toml` and `zero-deck/settings.toml`: your Wi-Fi password and PIN
 - `phone-deck/token.txt`: your phone's access token
+- `certs/` folders: the private keys for the Air mouse's HTTPS certificate
 - `deck.log`, `__pycache__/`, `usb_drive_on`
 
 `config.json` contains your commands and app paths. If you don't want people to see them, keep the

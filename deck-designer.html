@@ -754,9 +754,9 @@ $("doImp").onclick=()=>{try{const c=normalise(JSON.parse($("imp").value));if(!c)
 setInterval(()=>{for(const k in sim){const d=k==="disk"?0.05:k==="ram"?1.5:8;sim[k]=Math.max(1,Math.min(99,sim[k]+(Math.random()-.5)*2*d))}
   document.querySelectorAll(".key[data-stat]").forEach(el=>{const v=sim[el.dataset.stat]??0;el.style.setProperty("--v",v.toFixed(1));el.style.setProperty("--lv",level(v));el.style.setProperty("--c",level(v));el.querySelector(".pct").textContent=Math.round(v)+"%"})},1500);
 // ---------- sync across devices (private to the signed-in person) ----------
-let picoMode=false,picoDirty=false,ref=null,syncOff=false,syncReady=false,awaitingChoice=false,uploading=false,uploadAgain=false,upTimer=null,remoteSeen=null,deferredRemote=null;
+let DEV="Pico",NEEDPIN=true,picoMode=false,picoDirty=false,ref=null,syncOff=false,syncReady=false,awaitingChoice=false,uploading=false,uploadAgain=false,upTimer=null,remoteSeen=null,deferredRemote=null;
 function status(text,cls){const s=$("syncStatus");s.textContent=text;s.className="sync"+(cls?" "+cls:"")}
-function scheduleUpload(){if(picoMode){picoDirty=true;status("Unsaved changes - tap Save to Pico","busy");return}if(!ref||!syncReady||awaitingChoice){if(syncOff)status("Saved on this device only","off");return}
+function scheduleUpload(){if(picoMode){picoDirty=true;status("Unsaved changes - tap Save to "+DEV,"busy");return}if(!ref||!syncReady||awaitingChoice){if(syncOff)status("Saved on this device only","off");return}
   status("Saving…","busy");clearTimeout(upTimer);upTimer=setTimeout(upload,700)}
 async function upload(){if(uploading){uploadAgain=true;return}uploading=true;
   const body={json:JSON.stringify(cfg),savedAt:meta.savedAt||Date.now(),device};
@@ -805,22 +805,26 @@ async function startSync(){
     e=>{clearTimeout(timer);status(e&&e.code==="revoked"?"Sync stopped - saved on this device only":"Sync unavailable - saved on this device only","off")});
 }
 async function loadFromPico(){
-  const r=await fetch("/config",{cache:"no-store"});const c=normalise(await r.json());if(!c)throw new Error("The Pico's config.json isn't valid");
+  const r=await fetch("/config",{cache:"no-store"});const c=normalise(await r.json());if(!c)throw new Error("The "+DEV+"'s config.json isn't valid");
   cfg=c;prof=0;sel=0;openGroup=null;atProfiles=true;picoDirty=false;saveLocal();renderDeck();renderEditor();
-  status("Editing the buttons on your Pico","ok")}
+  status("Editing the buttons on your "+DEV,"ok")}
 async function startPico(){
-  try{const r=await fetch("/pico-info",{cache:"no-store"});const j=await r.json();if(!j.pico)throw 0}catch(e){syncOff=true;status("Saved on this device only","off");return}
+  try{const r=await fetch("/pico-info",{cache:"no-store"});const j=await r.json();if(!j.pico)throw 0;DEV=j.device||"Pico";NEEDPIN=j.pin!==false}catch(e){syncOff=true;status("Saved on this device only","off");return}
   picoMode=true;$("picoBar").hidden=false;
+  document.querySelector("#picoBar h3").textContent=DEV==="PC"?"Your PC deck":"Your "+DEV;
+  $("picoSave").textContent="Save to "+DEV;$("picoReload").textContent="Reload from "+DEV;
+  if(!NEEDPIN)$("picoPin").closest(".row").style.display="none";
+  if(location.hash==="#saver")setTimeout(()=>{const b=$("mSaver");if(b)b.click()},50);
   try{$("picoPin").value=localStorage.getItem("pico-pin")||""}catch(e){}
-  try{await loadFromPico()}catch(e){status("Couldn't load the Pico's buttons: "+e.message,"off")}
-  $("picoSave").onclick=async()=>{const pin=$("picoPin").value.trim();if(!pin){status("Enter your PIN first","off");$("picoPin").focus();return}
-    status("Saving to the Pico…","busy");
+  try{await loadFromPico()}catch(e){status("Couldn't load the "+DEV+"'s buttons: "+e.message,"off")}
+  $("picoSave").onclick=async()=>{const pin=$("picoPin").value.trim();if(NEEDPIN&&!pin){status("Enter your PIN first","off");$("picoPin").focus();return}
+    status("Saving to the "+DEV+"…","busy");
     try{const r=await fetch("/settings",{method:"POST",body:JSON.stringify({pin,config:JSON.stringify(cfg)})});const j=await r.json();
       if(!j.ok)throw new Error(j.error||"Failed");try{localStorage.setItem("pico-pin",pin)}catch(e){}
-      picoDirty=false;status("Saved to the Pico ✓ - open the deck to use it","ok")}
+      picoDirty=false;status("Saved to the "+DEV+" ✓ - open the deck to use it","ok")}
     catch(e){status("Not saved: "+e.message,"off")}};
   $("picoReload").onclick=async()=>{if(picoDirty&&$("picoReload").dataset.armed!=="1"){$("picoReload").dataset.armed="1";$("picoReload").textContent="Tap again - unsaved changes will be lost";return}
-    $("picoReload").dataset.armed="";$("picoReload").textContent="Reload from Pico";try{await loadFromPico()}catch(e){status("Couldn't load: "+e.message,"off")}};
+    $("picoReload").dataset.armed="";$("picoReload").textContent="Reload from "+DEV;try{await loadFromPico()}catch(e){status("Couldn't load: "+e.message,"off")}};
   window.addEventListener("beforeunload",e=>{if(picoDirty){e.preventDefault();e.returnValue=""}});
 }
 save(false);renderDeck();renderEditor();

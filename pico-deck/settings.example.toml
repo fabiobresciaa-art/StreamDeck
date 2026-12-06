@@ -1,0 +1,15 @@
+# Phone Deck settings for the Pico.
+# Rename this file to settings.toml, fill it in, and copy it onto the CIRCUITPY drive.
+
+# Wi-Fi network the Pico creates for your iPhone (password: at least 8 characters)
+DECK_WIFI_NAME = "PhoneDeck"
+DECK_WIFI_PASSWORD = "change-me-123"
+
+# PIN to change buttons from the phone (Settings page)
+DECK_PIN = "0000"
+
+# Keyboard layout of the computer it's plugged into: "uk", "us" or "it"
+DECK_LAYOUT = "uk"
+
+# "windows" or "mac"
+DECK_OS = "windows"

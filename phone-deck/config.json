@@ -1,0 +1,651 @@
+{
+  "port": 8765,
+  "https_port": 8443,
+  "token": "auto",
+  "sound_output_device": null,
+  "volume": 0.8,
+  "layout": "folders",
+  "profiles": [
+    {
+      "name": "Gaming",
+      "icon": "🎮",
+      "color": "#ff3d6e",
+      "sections": {
+        "Apps": {
+          "icon": "🚀",
+          "color": "#2f8bff"
+        },
+        "Voice": {
+          "icon": "🎙️",
+          "color": "#ff3d6e"
+        },
+        "Soundboard": {
+          "icon": "🔊",
+          "color": "#c84dff"
+        },
+        "System": {
+          "icon": "📊",
+          "color": "#3dffa0"
+        },
+        "Power": {
+          "icon": "⏻",
+          "color": "#ff3d6e"
+        }
+      },
+      "buttons": [
+        {
+          "group": "Apps",
+          "label": "Discord",
+          "icon": "💬",
+          "type": "open_url",
+          "color": "#7c5cff",
+          "target": "discord://"
+        },
+        {
+          "group": "Apps",
+          "label": "Steam",
+          "icon": "🕹️",
+          "type": "open_url",
+          "target": "steam://open/main"
+        },
+        {
+          "group": "Apps",
+          "label": "OBS",
+          "icon": "🎥",
+          "type": "open_app",
+          "target": {
+            "windows": "C:\\Program Files\\obs-studio\\bin\\64bit\\obs64.exe",
+            "mac": "OBS",
+            "linux": "obs"
+          }
+        },
+        {
+          "group": "Apps",
+          "label": "Spotify",
+          "icon": "🎵",
+          "type": "open_url",
+          "color": "#3dffa0",
+          "target": "spotify:"
+        },
+        {
+          "group": "Voice",
+          "label": "Mute Discord",
+          "icon": "🎙️",
+          "type": "hotkey",
+          "color": "#ff3d6e",
+          "keys": [
+            "ctrl",
+            "shift",
+            "f9"
+          ]
+        },
+        {
+          "group": "Voice",
+          "label": "Deafen Discord",
+          "icon": "🎧",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "shift",
+            "f10"
+          ]
+        },
+        {
+          "group": "Voice",
+          "label": "PC Mute",
+          "icon": "🔇",
+          "type": "hotkey",
+          "keys": [
+            "mute"
+          ]
+        },
+        {
+          "group": "Voice",
+          "label": "Vol −",
+          "icon": "🔉",
+          "type": "hotkey",
+          "keys": [
+            "volume_down"
+          ]
+        },
+        {
+          "group": "Voice",
+          "label": "Vol +",
+          "icon": "🔊",
+          "type": "hotkey",
+          "keys": [
+            "volume_up"
+          ]
+        },
+        {
+          "group": "Soundboard",
+          "label": "Airhorn",
+          "icon": "📯",
+          "type": "sound",
+          "file": "sounds/airhorn.wav"
+        },
+        {
+          "group": "Soundboard",
+          "label": "Applause",
+          "icon": "👏",
+          "type": "sound",
+          "file": "sounds/applause.wav"
+        },
+        {
+          "group": "Soundboard",
+          "label": "Ding",
+          "icon": "🔔",
+          "type": "sound",
+          "file": "sounds/ding.wav"
+        },
+        {
+          "group": "Soundboard",
+          "label": "Stop all",
+          "icon": "⏹️",
+          "type": "stop_sounds",
+          "color": "#8a97ad"
+        },
+        {
+          "group": "System",
+          "label": "CPU",
+          "type": "stat",
+          "stat": "cpu"
+        },
+        {
+          "group": "System",
+          "label": "RAM",
+          "type": "stat",
+          "stat": "ram"
+        },
+        {
+          "group": "System",
+          "label": "GPU",
+          "type": "stat",
+          "stat": "gpu"
+        },
+        {
+          "group": "System",
+          "label": "Disk",
+          "type": "stat",
+          "stat": "disk",
+          "path": ""
+        },
+        {
+          "group": "Power",
+          "label": "Sleep",
+          "icon": "🌙",
+          "type": "command",
+          "confirm": true,
+          "command": {
+            "windows": "rundll32.exe powrprof.dll,SetSuspendState 0,1,0",
+            "mac": "pmset sleepnow",
+            "linux": "systemctl suspend"
+          }
+        },
+        {
+          "group": "Power",
+          "label": "Restart",
+          "icon": "🔄",
+          "type": "command",
+          "color": "#ffb020",
+          "confirm": true,
+          "command": {
+            "windows": "shutdown /r /t 5",
+            "mac": "osascript -e 'tell app \"System Events\" to restart'",
+            "linux": "systemctl reboot"
+          }
+        },
+        {
+          "group": "Power",
+          "label": "Shut down",
+          "icon": "⏻",
+          "type": "command",
+          "color": "#ff3d6e",
+          "confirm": true,
+          "command": {
+            "windows": "shutdown /s /t 5",
+            "mac": "osascript -e 'tell app \"System Events\" to shut down'",
+            "linux": "systemctl poweroff"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Development",
+      "icon": "💻",
+      "color": "#2f8bff",
+      "sections": {
+        "Tools": {
+          "icon": "🛠️",
+          "color": "#2f8bff"
+        },
+        "Commands": {
+          "icon": "⌨️",
+          "color": "#ffb020"
+        },
+        "Focus": {
+          "icon": "🎧",
+          "color": "#c84dff"
+        },
+        "System": {
+          "icon": "📊",
+          "color": "#3dffa0"
+        }
+      },
+      "buttons": [
+        {
+          "group": "Tools",
+          "label": "VS Code",
+          "icon": "🧩",
+          "type": "open_app",
+          "color": "#2f8bff",
+          "target": {
+            "windows": "code",
+            "mac": "Visual Studio Code",
+            "linux": "code"
+          }
+        },
+        {
+          "group": "Tools",
+          "label": "Terminal",
+          "icon": "⌨️",
+          "type": "open_app",
+          "target": {
+            "windows": "wt.exe",
+            "mac": "Terminal",
+            "linux": "gnome-terminal"
+          }
+        },
+        {
+          "group": "Tools",
+          "label": "GitHub",
+          "icon": "🐙",
+          "type": "open_url",
+          "target": "https://github.com"
+        },
+        {
+          "group": "Tools",
+          "label": "Localhost",
+          "icon": "🌐",
+          "type": "open_url",
+          "target": "http://localhost:3000"
+        },
+        {
+          "group": "Commands",
+          "label": "Git pull",
+          "icon": "⬇️",
+          "type": "command",
+          "show_output": true,
+          "cwd": {
+            "windows": "%USERPROFILE%\\Projects\\my-app",
+            "mac": "~/Projects/my-app",
+            "linux": "~/projects/my-app"
+          },
+          "command": "git pull"
+        },
+        {
+          "group": "Commands",
+          "label": "Git status",
+          "icon": "📋",
+          "type": "command",
+          "show_output": true,
+          "cwd": {
+            "windows": "%USERPROFILE%\\Projects\\my-app",
+            "mac": "~/Projects/my-app",
+            "linux": "~/projects/my-app"
+          },
+          "command": "git status --short --branch"
+        },
+        {
+          "group": "Commands",
+          "label": "Start dev server",
+          "icon": "▶️",
+          "type": "command",
+          "window": true,
+          "cwd": {
+            "windows": "%USERPROFILE%\\Projects\\my-app",
+            "mac": "~/Projects/my-app",
+            "linux": "~/projects/my-app"
+          },
+          "command": "npm run dev"
+        },
+        {
+          "group": "Commands",
+          "label": "My IP",
+          "icon": "📡",
+          "type": "command",
+          "show_output": true,
+          "command": {
+            "windows": "ipconfig | findstr IPv4",
+            "mac": "ipconfig getifaddr en0",
+            "linux": "hostname -I"
+          }
+        },
+        {
+          "group": "Commands",
+          "label": "Flush DNS",
+          "icon": "🧹",
+          "type": "command",
+          "show_output": true,
+          "command": {
+            "windows": "ipconfig /flushdns",
+            "mac": "dscacheutil -flushcache",
+            "linux": "resolvectl flush-caches"
+          }
+        },
+        {
+          "group": "Focus",
+          "label": "Play/Pause",
+          "icon": "⏯️",
+          "type": "hotkey",
+          "keys": [
+            "play_pause"
+          ]
+        },
+        {
+          "group": "Focus",
+          "label": "Next track",
+          "icon": "⏭️",
+          "type": "hotkey",
+          "keys": [
+            "next"
+          ]
+        },
+        {
+          "group": "Focus",
+          "label": "Mute Discord",
+          "icon": "🎙️",
+          "type": "hotkey",
+          "color": "#ff3d6e",
+          "keys": [
+            "ctrl",
+            "shift",
+            "f9"
+          ]
+        },
+        {
+          "group": "Focus",
+          "label": "PC Mute",
+          "icon": "🔇",
+          "type": "hotkey",
+          "keys": [
+            "mute"
+          ]
+        },
+        {
+          "group": "System",
+          "label": "CPU",
+          "type": "stat",
+          "stat": "cpu"
+        },
+        {
+          "group": "System",
+          "label": "RAM",
+          "type": "stat",
+          "stat": "ram"
+        },
+        {
+          "group": "System",
+          "label": "GPU",
+          "type": "stat",
+          "stat": "gpu"
+        },
+        {
+          "group": "System",
+          "label": "Disk",
+          "type": "stat",
+          "stat": "disk",
+          "path": ""
+        }
+      ]
+    },
+    {
+      "name": "Work",
+      "icon": "💼",
+      "color": "#ffb020",
+      "sections": {
+        "Apps": {
+          "icon": "📂",
+          "color": "#ffb020"
+        },
+        "Meetings": {
+          "icon": "📞",
+          "color": "#7c5cff"
+        }
+      },
+      "buttons": [
+        {
+          "group": "Apps",
+          "label": "Email",
+          "icon": "📧",
+          "type": "open_url",
+          "target": "https://outlook.office.com/mail"
+        },
+        {
+          "group": "Apps",
+          "label": "Calendar",
+          "icon": "📅",
+          "type": "open_url",
+          "target": "https://outlook.office.com/calendar"
+        },
+        {
+          "group": "Apps",
+          "label": "Teams",
+          "icon": "👥",
+          "type": "open_url",
+          "color": "#7c5cff",
+          "target": "msteams:"
+        },
+        {
+          "group": "Apps",
+          "label": "Notepad",
+          "icon": "📝",
+          "type": "open_app",
+          "target": {
+            "windows": "notepad.exe",
+            "mac": "TextEdit",
+            "linux": "gedit"
+          }
+        },
+        {
+          "group": "Meetings",
+          "label": "Mute Teams",
+          "icon": "🎙️",
+          "type": "hotkey",
+          "color": "#ff3d6e",
+          "keys": {
+            "windows": [
+              "ctrl",
+              "shift",
+              "m"
+            ],
+            "mac": [
+              "cmd",
+              "shift",
+              "m"
+            ],
+            "linux": [
+              "ctrl",
+              "shift",
+              "m"
+            ]
+          }
+        },
+        {
+          "group": "Meetings",
+          "label": "Camera",
+          "icon": "📷",
+          "type": "hotkey",
+          "keys": {
+            "windows": [
+              "ctrl",
+              "shift",
+              "o"
+            ],
+            "mac": [
+              "cmd",
+              "shift",
+              "o"
+            ],
+            "linux": [
+              "ctrl",
+              "shift",
+              "o"
+            ]
+          }
+        },
+        {
+          "group": "Meetings",
+          "label": "PC Mute",
+          "icon": "🔇",
+          "type": "hotkey",
+          "keys": [
+            "mute"
+          ]
+        },
+        {
+          "group": "Meetings",
+          "label": "Lock PC",
+          "icon": "🔒",
+          "type": "hotkey",
+          "color": "#8a97ad",
+          "keys": {
+            "windows": [
+              "win",
+              "l"
+            ],
+            "mac": [
+              "ctrl",
+              "cmd",
+              "q"
+            ],
+            "linux": [
+              "win",
+              "l"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Training",
+      "icon": "🏋️",
+      "color": "#3dffa0",
+      "sections": {
+        "Music": {
+          "icon": "🎵",
+          "color": "#3dffa0"
+        },
+        "Apps": {
+          "icon": "📱",
+          "color": "#2f8bff"
+        },
+        "Signals": {
+          "icon": "🔔",
+          "color": "#ffb020"
+        }
+      },
+      "buttons": [
+        {
+          "group": "Music",
+          "label": "Spotify",
+          "icon": "🎵",
+          "type": "open_url",
+          "color": "#3dffa0",
+          "target": "spotify:"
+        },
+        {
+          "group": "Music",
+          "label": "Play/Pause",
+          "icon": "⏯️",
+          "type": "hotkey",
+          "keys": [
+            "play_pause"
+          ]
+        },
+        {
+          "group": "Music",
+          "label": "Previous",
+          "icon": "⏮️",
+          "type": "hotkey",
+          "keys": [
+            "previous"
+          ]
+        },
+        {
+          "group": "Music",
+          "label": "Next",
+          "icon": "⏭️",
+          "type": "hotkey",
+          "keys": [
+            "next"
+          ]
+        },
+        {
+          "group": "Music",
+          "label": "Vol −",
+          "icon": "🔉",
+          "type": "hotkey",
+          "keys": [
+            "volume_down"
+          ]
+        },
+        {
+          "group": "Music",
+          "label": "Vol +",
+          "icon": "🔊",
+          "type": "hotkey",
+          "keys": [
+            "volume_up"
+          ]
+        },
+        {
+          "group": "Apps",
+          "label": "Strava",
+          "icon": "🏃",
+          "type": "open_url",
+          "color": "#ff3d6e",
+          "target": "https://www.strava.com/dashboard"
+        },
+        {
+          "group": "Apps",
+          "label": "YouTube",
+          "icon": "▶️",
+          "type": "open_url",
+          "target": "https://www.youtube.com"
+        },
+        {
+          "group": "Signals",
+          "label": "Round bell",
+          "icon": "🔔",
+          "type": "sound",
+          "file": "sounds/ding.wav"
+        },
+        {
+          "group": "Signals",
+          "label": "Go!",
+          "icon": "📯",
+          "type": "sound",
+          "file": "sounds/airhorn.wav"
+        },
+        {
+          "group": "Signals",
+          "label": "Stop",
+          "icon": "⏹️",
+          "type": "stop_sounds",
+          "color": "#8a97ad"
+        }
+      ]
+    }
+  ],
+  "screensaver": {
+    "enabled": true,
+    "after": 60
+  },
+  "weather": {
+    "enabled": true,
+    "place": "London",
+    "latitude": 51.5074,
+    "longitude": -0.1278
+  }
+}

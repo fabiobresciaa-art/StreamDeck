@@ -1,0 +1,1949 @@
+{
+  "port": 8765,
+  "token": "auto",
+  "sound_output_device": null,
+  "volume": 0.8,
+  "layout": "folders",
+  "profiles": [
+    {
+      "name": "Gaming",
+      "icon": "🎮",
+      "color": "#ff3d6e",
+      "sections": {
+        "Apps": {
+          "icon": "🚀",
+          "color": "#2f8bff"
+        },
+        "Voice": {
+          "icon": "🎙️",
+          "color": "#ff3d6e"
+        },
+        "Soundboard": {
+          "icon": "🔊",
+          "color": "#c84dff"
+        },
+        "System": {
+          "icon": "📊",
+          "color": "#3dffa0"
+        },
+        "Power": {
+          "icon": "⏻",
+          "color": "#ff3d6e"
+        }
+      },
+      "buttons": [
+        {
+          "group": "Apps",
+          "label": "Discord",
+          "icon": "💬",
+          "type": "open_url",
+          "color": "#7c5cff",
+          "target": "discord://"
+        },
+        {
+          "group": "Apps",
+          "label": "Steam",
+          "icon": "🕹️",
+          "type": "open_url",
+          "target": "steam://open/main"
+        },
+        {
+          "group": "Apps",
+          "label": "OBS",
+          "icon": "🎥",
+          "type": "open_app",
+          "target": {
+            "windows": "C:\\Program Files\\obs-studio\\bin\\64bit\\obs64.exe",
+            "mac": "OBS",
+            "linux": "obs"
+          },
+          "color": "#ff3d6e"
+        },
+        {
+          "group": "Apps",
+          "label": "Spotify",
+          "icon": "🎵",
+          "type": "open_url",
+          "color": "#ff3d6e",
+          "target": "spotify:"
+        },
+        {
+          "group": "Voice",
+          "label": "Mute Discord",
+          "icon": "🎙️",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "shift",
+            "f9"
+          ]
+        },
+        {
+          "group": "Voice",
+          "label": "Deafen Discord",
+          "icon": "🎧",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "shift",
+            "f10"
+          ],
+          "color": "#ff3d6e"
+        },
+        {
+          "group": "Voice",
+          "label": "PC Mute",
+          "icon": "🔇",
+          "type": "hotkey",
+          "keys": [
+            "mute"
+          ]
+        },
+        {
+          "group": "Voice",
+          "label": "Vol −",
+          "icon": "🔉",
+          "type": "hotkey",
+          "keys": [
+            "volume_down"
+          ]
+        },
+        {
+          "group": "Voice",
+          "label": "Vol +",
+          "icon": "🔊",
+          "type": "hotkey",
+          "keys": [
+            "volume_up"
+          ]
+        },
+        {
+          "group": "Soundboard",
+          "label": "Airhorn",
+          "icon": "📯",
+          "type": "sound",
+          "file": "sounds/airhorn.wav"
+        },
+        {
+          "group": "Soundboard",
+          "label": "Applause",
+          "icon": "👏",
+          "type": "sound",
+          "file": "sounds/applause.wav"
+        },
+        {
+          "group": "Soundboard",
+          "label": "Ding",
+          "icon": "🔔",
+          "type": "sound",
+          "file": "sounds/ding.wav"
+        },
+        {
+          "group": "Soundboard",
+          "label": "Stop all",
+          "icon": "⏹️",
+          "type": "stop_sounds",
+          "color": "#8a97ad"
+        },
+        {
+          "group": "System",
+          "label": "CPU",
+          "type": "stat",
+          "stat": "cpu"
+        },
+        {
+          "group": "System",
+          "label": "RAM",
+          "type": "stat",
+          "stat": "ram"
+        },
+        {
+          "group": "System",
+          "label": "GPU",
+          "type": "stat",
+          "stat": "gpu"
+        },
+        {
+          "group": "System",
+          "label": "Disk",
+          "type": "stat",
+          "stat": "disk",
+          "path": ""
+        },
+        {
+          "group": "Power",
+          "label": "Sleep",
+          "icon": "🌙",
+          "type": "command",
+          "confirm": true,
+          "command": {
+            "windows": "rundll32.exe powrprof.dll,SetSuspendState 0,1,0",
+            "mac": "pmset sleepnow",
+            "linux": "systemctl suspend"
+          }
+        },
+        {
+          "group": "Power",
+          "label": "Restart",
+          "icon": "🔄",
+          "type": "command",
+          "color": "#ffb020",
+          "confirm": true,
+          "command": {
+            "windows": "shutdown /r /t 5",
+            "mac": "osascript -e 'tell app \"System Events\" to restart'",
+            "linux": "systemctl reboot"
+          }
+        },
+        {
+          "group": "Power",
+          "label": "Shut down",
+          "icon": "⏻",
+          "type": "command",
+          "color": "#ff3d6e",
+          "confirm": true,
+          "command": {
+            "windows": "shutdown /s /t 5",
+            "mac": "osascript -e 'tell app \"System Events\" to shut down'",
+            "linux": "systemctl poweroff"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Star Citizen",
+      "icon": "🌌",
+      "color": "#7c5cff",
+      "sections": {
+        "On foot": {
+          "icon": "🧑‍🚀",
+          "color": "#3dffa0"
+        },
+        "Ship flight": {
+          "icon": "🚀",
+          "color": "#2f8bff"
+        },
+        "Ship systems & combat": {
+          "icon": "🎯",
+          "color": "#ff3d6e"
+        }
+      },
+      "buttons": [
+        {
+          "group": "On foot",
+          "label": "mobiGlas",
+          "icon": "📱",
+          "type": "hotkey",
+          "keys": [
+            "f1"
+          ]
+        },
+        {
+          "group": "On foot",
+          "label": "Star map",
+          "icon": "🗺️",
+          "type": "hotkey",
+          "keys": [
+            "f2"
+          ]
+        },
+        {
+          "group": "On foot",
+          "label": "Inventory",
+          "icon": "🎒",
+          "type": "hotkey",
+          "keys": [
+            "i"
+          ]
+        },
+        {
+          "group": "On foot",
+          "label": "Contacts",
+          "icon": "👥",
+          "type": "hotkey",
+          "keys": [
+            "f11"
+          ]
+        },
+        {
+          "group": "On foot",
+          "label": "Helmet / PIT menu",
+          "icon": "🪖",
+          "type": "hotkey",
+          "keys": [
+            "alt",
+            "f"
+          ],
+          "color": "#ffb020"
+        },
+        {
+          "group": "On foot",
+          "label": "Suit light",
+          "icon": "🔦",
+          "type": "hotkey",
+          "keys": [
+            "t"
+          ]
+        },
+        {
+          "group": "On foot",
+          "label": "Wipe visor",
+          "icon": "🧽",
+          "type": "hotkey",
+          "keys": [
+            "alt",
+            "x"
+          ]
+        },
+        {
+          "group": "On foot",
+          "label": "Primary 1",
+          "icon": "🔫",
+          "type": "hotkey",
+          "keys": [
+            "1"
+          ]
+        },
+        {
+          "group": "On foot",
+          "label": "Primary 2",
+          "icon": "🔫",
+          "type": "hotkey",
+          "keys": [
+            "2"
+          ]
+        },
+        {
+          "group": "On foot",
+          "label": "Sidearm",
+          "icon": "🔫",
+          "type": "hotkey",
+          "keys": [
+            "3"
+          ]
+        },
+        {
+          "group": "On foot",
+          "label": "Medpen",
+          "icon": "💉",
+          "type": "hotkey",
+          "keys": [
+            "4"
+          ],
+          "color": "#3dffa0"
+        },
+        {
+          "group": "On foot",
+          "label": "Multitool",
+          "icon": "🛠️",
+          "type": "hotkey",
+          "keys": [
+            "5"
+          ]
+        },
+        {
+          "group": "On foot",
+          "label": "Melee",
+          "icon": "🔪",
+          "type": "hotkey",
+          "keys": [
+            "6"
+          ]
+        },
+        {
+          "group": "On foot",
+          "label": "Grenade",
+          "icon": "💣",
+          "type": "hotkey",
+          "keys": [
+            "g"
+          ],
+          "color": "#ff3d6e"
+        },
+        {
+          "group": "On foot",
+          "label": "Holster",
+          "icon": "🫳",
+          "type": "hotkey",
+          "keys": [
+            "r"
+          ],
+          "hold": 0.8
+        },
+        {
+          "group": "On foot",
+          "label": "3rd person",
+          "icon": "🎥",
+          "type": "hotkey",
+          "keys": [
+            "f4"
+          ]
+        },
+        {
+          "group": "On foot",
+          "label": "Free look",
+          "icon": "👀",
+          "type": "hotkey",
+          "keys": [
+            "z"
+          ]
+        },
+        {
+          "group": "Ship flight",
+          "label": "Open hangar / ATC",
+          "icon": "🛬",
+          "type": "hotkey",
+          "keys": [
+            "alt",
+            "n"
+          ],
+          "color": "#ffb020"
+        },
+        {
+          "group": "Ship flight",
+          "label": "Cargo loading",
+          "icon": "📦",
+          "type": "hotkey",
+          "keys": [
+            "alt_r",
+            "n"
+          ]
+        },
+        {
+          "group": "Ship flight",
+          "label": "Power all",
+          "icon": "⚡",
+          "type": "hotkey",
+          "keys": [
+            "u"
+          ],
+          "color": "#3dffa0"
+        },
+        {
+          "group": "Ship flight",
+          "label": "Thrusters",
+          "icon": "🔥",
+          "type": "hotkey",
+          "keys": [
+            "i"
+          ]
+        },
+        {
+          "group": "Ship flight",
+          "label": "Shields",
+          "icon": "🛡️",
+          "type": "hotkey",
+          "keys": [
+            "o"
+          ]
+        },
+        {
+          "group": "Ship flight",
+          "label": "Weapons",
+          "icon": "🔫",
+          "type": "hotkey",
+          "keys": [
+            "p"
+          ]
+        },
+        {
+          "group": "Ship flight",
+          "label": "Flight ready",
+          "icon": "🚀",
+          "type": "hotkey",
+          "keys": [
+            "r"
+          ],
+          "color": "#3dffa0"
+        },
+        {
+          "group": "Ship flight",
+          "label": "Landing gear",
+          "icon": "🛞",
+          "type": "hotkey",
+          "keys": [
+            "n"
+          ]
+        },
+        {
+          "group": "Ship flight",
+          "label": "VTOL",
+          "icon": "⏫",
+          "type": "hotkey",
+          "keys": [
+            "k"
+          ]
+        },
+        {
+          "group": "Ship flight",
+          "label": "NAV / SCM mode",
+          "icon": "🌀",
+          "type": "hotkey",
+          "keys": [
+            "b"
+          ],
+          "hold": 0.8
+        },
+        {
+          "group": "Ship flight",
+          "label": "Auto land",
+          "icon": "🛬",
+          "type": "hotkey",
+          "keys": [
+            "ctrl"
+          ],
+          "hold": 3
+        },
+        {
+          "group": "Ship flight",
+          "label": "Exit seat",
+          "icon": "🚪",
+          "type": "hotkey",
+          "keys": [
+            "y"
+          ],
+          "hold": 1.2,
+          "color": "#ff3d6e"
+        },
+        {
+          "group": "Ship flight",
+          "label": "mobiGlas",
+          "icon": "📱",
+          "type": "hotkey",
+          "keys": [
+            "f1"
+          ]
+        },
+        {
+          "group": "Ship flight",
+          "label": "Star map",
+          "icon": "🗺️",
+          "type": "hotkey",
+          "keys": [
+            "f2"
+          ]
+        },
+        {
+          "group": "Ship flight",
+          "label": "3rd person",
+          "icon": "🎥",
+          "type": "hotkey",
+          "keys": [
+            "f4"
+          ]
+        },
+        {
+          "group": "Ship systems & combat",
+          "label": "Scan mode",
+          "icon": "📡",
+          "type": "hotkey",
+          "keys": [
+            "v"
+          ]
+        },
+        {
+          "group": "Ship systems & combat",
+          "label": "Radar ping",
+          "icon": "📶",
+          "type": "hotkey",
+          "keys": [
+            "tab"
+          ]
+        },
+        {
+          "group": "Ship systems & combat",
+          "label": "Mining mode",
+          "icon": "⛏️",
+          "type": "hotkey",
+          "keys": [
+            "m"
+          ]
+        },
+        {
+          "group": "Ship systems & combat",
+          "label": "Gimbal",
+          "icon": "🎯",
+          "type": "hotkey",
+          "keys": [
+            "g"
+          ]
+        },
+        {
+          "group": "Ship systems & combat",
+          "label": "Power → weapons",
+          "icon": "🔫",
+          "type": "hotkey",
+          "keys": [
+            "f5"
+          ]
+        },
+        {
+          "group": "Ship systems & combat",
+          "label": "Power → thrusters",
+          "icon": "🔥",
+          "type": "hotkey",
+          "keys": [
+            "f6"
+          ]
+        },
+        {
+          "group": "Ship systems & combat",
+          "label": "Cycle attackers",
+          "icon": "⚠️",
+          "type": "hotkey",
+          "keys": [
+            "4"
+          ]
+        },
+        {
+          "group": "Ship systems & combat",
+          "label": "Cycle hostiles",
+          "icon": "☠️",
+          "type": "hotkey",
+          "keys": [
+            "5"
+          ],
+          "color": "#ff3d6e"
+        },
+        {
+          "group": "Ship systems & combat",
+          "label": "Cycle friendlies",
+          "icon": "🤝",
+          "type": "hotkey",
+          "keys": [
+            "6"
+          ],
+          "color": "#3dffa0"
+        },
+        {
+          "group": "Ship systems & combat",
+          "label": "Pin target 1",
+          "icon": "📌",
+          "type": "hotkey",
+          "keys": [
+            "alt",
+            "1"
+          ]
+        },
+        {
+          "group": "Ship systems & combat",
+          "label": "Pin target 2",
+          "icon": "📌",
+          "type": "hotkey",
+          "keys": [
+            "alt",
+            "2"
+          ]
+        },
+        {
+          "group": "Ship systems & combat",
+          "label": "Pin target 3",
+          "icon": "📌",
+          "type": "hotkey",
+          "keys": [
+            "alt",
+            "3"
+          ]
+        },
+        {
+          "group": "Ship systems & combat",
+          "label": "Unlock target",
+          "icon": "🔓",
+          "type": "hotkey",
+          "keys": [
+            "alt",
+            "t"
+          ]
+        },
+        {
+          "group": "Ship systems & combat",
+          "label": "Jettison cargo",
+          "icon": "🗑️",
+          "type": "hotkey",
+          "keys": [
+            "alt",
+            "j"
+          ],
+          "confirm": true,
+          "color": "#ff3d6e"
+        }
+      ]
+    },
+    {
+      "name": "Development",
+      "icon": "💻",
+      "color": "#2f8bff",
+      "sections": {
+        "Tools": {
+          "icon": "🛠️",
+          "color": "#2f8bff"
+        },
+        "Commands": {
+          "icon": "⌨️",
+          "color": "#ffb020"
+        },
+        "Focus": {
+          "icon": "🎧",
+          "color": "#c84dff"
+        },
+        "System": {
+          "icon": "📊",
+          "color": "#3dffa0"
+        }
+      },
+      "buttons": [
+        {
+          "group": "Tools",
+          "label": "VS Code",
+          "icon": "🧩",
+          "type": "open_app",
+          "color": "#ff3d6e",
+          "target": {
+            "windows": "code",
+            "mac": "Visual Studio Code",
+            "linux": "code"
+          }
+        },
+        {
+          "group": "Tools",
+          "label": "Terminal",
+          "icon": "⌨️",
+          "type": "open_app",
+          "target": {
+            "windows": "wt.exe",
+            "mac": "Terminal",
+            "linux": "gnome-terminal"
+          }
+        },
+        {
+          "group": "Tools",
+          "label": "GitHub",
+          "icon": "🐙",
+          "type": "open_url",
+          "target": "https://github.com",
+          "color": "#ff3d6e"
+        },
+        {
+          "group": "Tools",
+          "label": "Localhost",
+          "icon": "🌐",
+          "type": "open_url",
+          "target": "http://localhost:3000",
+          "color": "#ff3d6e"
+        },
+        {
+          "group": "Commands",
+          "label": "Git pull",
+          "icon": "⬇️",
+          "type": "command",
+          "show_output": true,
+          "cwd": {
+            "windows": "%USERPROFILE%\\Projects\\my-app",
+            "mac": "~/Projects/my-app",
+            "linux": "~/projects/my-app"
+          },
+          "command": "git pull",
+          "color": "#ff3d6e"
+        },
+        {
+          "group": "Commands",
+          "label": "Git status",
+          "icon": "📋",
+          "type": "command",
+          "show_output": true,
+          "cwd": {
+            "windows": "%USERPROFILE%\\Projects\\my-app",
+            "mac": "~/Projects/my-app",
+            "linux": "~/projects/my-app"
+          },
+          "command": "git status --short --branch",
+          "color": "#ff3d6e"
+        },
+        {
+          "group": "Commands",
+          "label": "Start dev server",
+          "icon": "▶️",
+          "type": "command",
+          "window": true,
+          "cwd": {
+            "windows": "%USERPROFILE%\\Projects\\my-app",
+            "mac": "~/Projects/my-app",
+            "linux": "~/projects/my-app"
+          },
+          "command": "npm run dev",
+          "color": "#ff3d6e"
+        },
+        {
+          "group": "Commands",
+          "label": "My IP",
+          "icon": "📡",
+          "type": "command",
+          "show_output": true,
+          "command": {
+            "windows": "ipconfig | findstr IPv4",
+            "mac": "ipconfig getifaddr en0",
+            "linux": "hostname -I"
+          },
+          "color": "#ff3d6e"
+        },
+        {
+          "group": "Commands",
+          "label": "Flush DNS",
+          "icon": "🧹",
+          "type": "command",
+          "show_output": true,
+          "command": {
+            "windows": "ipconfig /flushdns",
+            "mac": "dscacheutil -flushcache",
+            "linux": "resolvectl flush-caches"
+          },
+          "color": "#ff3d6e"
+        },
+        {
+          "group": "Focus",
+          "label": "Play/Pause",
+          "icon": "⏯️",
+          "type": "hotkey",
+          "keys": [
+            "play_pause"
+          ],
+          "color": "#ff3d6e"
+        },
+        {
+          "group": "Focus",
+          "label": "Next track",
+          "icon": "⏭️",
+          "type": "hotkey",
+          "keys": [
+            "next"
+          ],
+          "color": "#ff3d6e"
+        },
+        {
+          "group": "Focus",
+          "label": "Mute Discord",
+          "icon": "🎙️",
+          "type": "hotkey",
+          "color": "#ff3d6e",
+          "keys": [
+            "ctrl",
+            "shift",
+            "f9"
+          ]
+        },
+        {
+          "group": "Focus",
+          "label": "PC Mute",
+          "icon": "🔇",
+          "type": "hotkey",
+          "keys": [
+            "mute"
+          ],
+          "color": "#ff3d6e"
+        },
+        {
+          "group": "System",
+          "label": "CPU",
+          "type": "stat",
+          "stat": "cpu"
+        },
+        {
+          "group": "System",
+          "label": "RAM",
+          "type": "stat",
+          "stat": "ram"
+        },
+        {
+          "group": "System",
+          "label": "GPU",
+          "type": "stat",
+          "stat": "gpu"
+        },
+        {
+          "group": "System",
+          "label": "Disk",
+          "type": "stat",
+          "stat": "disk",
+          "path": ""
+        }
+      ]
+    },
+    {
+      "name": "Work",
+      "icon": "💼",
+      "color": "#ffb020",
+      "sections": {
+        "Apps": {
+          "icon": "📂",
+          "color": "#ffb020"
+        },
+        "Meetings": {
+          "icon": "📞",
+          "color": "#7c5cff"
+        },
+        "Windows": {
+          "icon": "🪟",
+          "color": "#2f8bff"
+        },
+        "Excel": {
+          "icon": "📗",
+          "color": "#3dffa0"
+        },
+        "MATLAB": {
+          "icon": "📐",
+          "color": "#ffb020"
+        },
+        "Simulink": {
+          "icon": "🧱",
+          "color": "#c84dff"
+        }
+      },
+      "buttons": [
+        {
+          "group": "Apps",
+          "label": "Email",
+          "icon": "📧",
+          "type": "open_url",
+          "target": "https://outlook.office.com/mail",
+          "color": "#ff3d6e"
+        },
+        {
+          "group": "Apps",
+          "label": "Calendar",
+          "icon": "📅",
+          "type": "open_url",
+          "target": "https://outlook.office.com/calendar",
+          "color": "#ff3d6e"
+        },
+        {
+          "group": "Apps",
+          "label": "Teams",
+          "icon": "👥",
+          "type": "open_url",
+          "color": "#ff3d6e",
+          "target": "msteams:"
+        },
+        {
+          "group": "Apps",
+          "label": "Notepad",
+          "icon": "📝",
+          "type": "open_app",
+          "target": {
+            "windows": "notepad.exe",
+            "mac": "TextEdit",
+            "linux": "gedit"
+          },
+          "color": "#ff3d6e"
+        },
+        {
+          "group": "Meetings",
+          "label": "Mute Teams",
+          "icon": "🎙️",
+          "type": "hotkey",
+          "color": "#ff3d6e",
+          "keys": {
+            "windows": [
+              "ctrl",
+              "shift",
+              "m"
+            ],
+            "mac": [
+              "cmd",
+              "shift",
+              "m"
+            ],
+            "linux": [
+              "ctrl",
+              "shift",
+              "m"
+            ]
+          }
+        },
+        {
+          "group": "Meetings",
+          "label": "Camera",
+          "icon": "📷",
+          "type": "hotkey",
+          "keys": {
+            "windows": [
+              "ctrl",
+              "shift",
+              "o"
+            ],
+            "mac": [
+              "cmd",
+              "shift",
+              "o"
+            ],
+            "linux": [
+              "ctrl",
+              "shift",
+              "o"
+            ]
+          },
+          "color": "#ff3d6e"
+        },
+        {
+          "group": "Meetings",
+          "label": "PC Mute",
+          "icon": "🔇",
+          "type": "hotkey",
+          "keys": [
+            "mute"
+          ],
+          "color": "#ff3d6e"
+        },
+        {
+          "group": "Meetings",
+          "label": "Lock PC",
+          "icon": "🔒",
+          "type": "hotkey",
+          "color": "#ff3d6e",
+          "keys": {
+            "windows": [
+              "win",
+              "l"
+            ],
+            "mac": [
+              "ctrl",
+              "cmd",
+              "q"
+            ],
+            "linux": [
+              "win",
+              "l"
+            ]
+          }
+        },
+        {
+          "group": "Windows",
+          "label": "Desktop",
+          "icon": "🖥️",
+          "type": "hotkey",
+          "keys": [
+            "win",
+            "d"
+          ]
+        },
+        {
+          "group": "Windows",
+          "label": "Explorer",
+          "icon": "🗂️",
+          "type": "hotkey",
+          "keys": [
+            "win",
+            "e"
+          ]
+        },
+        {
+          "group": "Windows",
+          "label": "Settings",
+          "icon": "⚙️",
+          "type": "hotkey",
+          "keys": [
+            "win",
+            "i"
+          ]
+        },
+        {
+          "group": "Windows",
+          "label": "Run",
+          "icon": "▶️",
+          "type": "hotkey",
+          "keys": [
+            "win",
+            "r"
+          ]
+        },
+        {
+          "group": "Windows",
+          "label": "Screenshot",
+          "icon": "✂️",
+          "type": "hotkey",
+          "keys": [
+            "win",
+            "shift",
+            "s"
+          ]
+        },
+        {
+          "group": "Windows",
+          "label": "Clipboard",
+          "icon": "📋",
+          "type": "hotkey",
+          "keys": [
+            "win",
+            "v"
+          ]
+        },
+        {
+          "group": "Windows",
+          "label": "Emoji",
+          "icon": "😀",
+          "type": "hotkey",
+          "keys": [
+            "win",
+            "."
+          ]
+        },
+        {
+          "group": "Windows",
+          "label": "Task Manager",
+          "icon": "📊",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "shift",
+            "esc"
+          ]
+        },
+        {
+          "group": "Windows",
+          "label": "Switch app",
+          "icon": "🔀",
+          "type": "hotkey",
+          "keys": [
+            "alt",
+            "tab"
+          ]
+        },
+        {
+          "group": "Windows",
+          "label": "Task view",
+          "icon": "🧱",
+          "type": "hotkey",
+          "keys": [
+            "win",
+            "tab"
+          ]
+        },
+        {
+          "group": "Windows",
+          "label": "Snap left",
+          "icon": "⬅️",
+          "type": "hotkey",
+          "keys": [
+            "win",
+            "left"
+          ]
+        },
+        {
+          "group": "Windows",
+          "label": "Snap right",
+          "icon": "➡️",
+          "type": "hotkey",
+          "keys": [
+            "win",
+            "right"
+          ]
+        },
+        {
+          "group": "Windows",
+          "label": "Maximise",
+          "icon": "⬆️",
+          "type": "hotkey",
+          "keys": [
+            "win",
+            "up"
+          ]
+        },
+        {
+          "group": "Windows",
+          "label": "Minimise",
+          "icon": "⬇️",
+          "type": "hotkey",
+          "keys": [
+            "win",
+            "down"
+          ]
+        },
+        {
+          "group": "Windows",
+          "label": "New desktop",
+          "icon": "➕",
+          "type": "hotkey",
+          "keys": [
+            "win",
+            "ctrl",
+            "d"
+          ]
+        },
+        {
+          "group": "Windows",
+          "label": "Next desktop",
+          "icon": "⏩",
+          "type": "hotkey",
+          "keys": [
+            "win",
+            "ctrl",
+            "right"
+          ]
+        },
+        {
+          "group": "Windows",
+          "label": "Prev desktop",
+          "icon": "⏪",
+          "type": "hotkey",
+          "keys": [
+            "win",
+            "ctrl",
+            "left"
+          ]
+        },
+        {
+          "group": "Windows",
+          "label": "Displays",
+          "icon": "📽️",
+          "type": "hotkey",
+          "keys": [
+            "win",
+            "p"
+          ]
+        },
+        {
+          "group": "Windows",
+          "label": "Notifications",
+          "icon": "🔔",
+          "type": "hotkey",
+          "keys": [
+            "win",
+            "n"
+          ]
+        },
+        {
+          "group": "Windows",
+          "label": "Close window",
+          "icon": "❌",
+          "type": "hotkey",
+          "keys": [
+            "alt",
+            "f4"
+          ],
+          "confirm": true,
+          "color": "#ff3d6e"
+        },
+        {
+          "group": "Excel",
+          "label": "Save",
+          "icon": "💾",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "s"
+          ]
+        },
+        {
+          "group": "Excel",
+          "label": "Save as",
+          "icon": "📁",
+          "type": "hotkey",
+          "keys": [
+            "f12"
+          ]
+        },
+        {
+          "group": "Excel",
+          "label": "Undo",
+          "icon": "↩️",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "z"
+          ]
+        },
+        {
+          "group": "Excel",
+          "label": "Redo",
+          "icon": "↪️",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "y"
+          ]
+        },
+        {
+          "group": "Excel",
+          "label": "Paste special",
+          "icon": "📋",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "alt",
+            "v"
+          ]
+        },
+        {
+          "group": "Excel",
+          "label": "Edit cell",
+          "icon": "✏️",
+          "type": "hotkey",
+          "keys": [
+            "f2"
+          ]
+        },
+        {
+          "group": "Excel",
+          "label": "Fix $ ref",
+          "icon": "💲",
+          "type": "hotkey",
+          "keys": [
+            "f4"
+          ]
+        },
+        {
+          "group": "Excel",
+          "label": "AutoSum",
+          "icon": "∑",
+          "type": "hotkey",
+          "keys": [
+            "alt",
+            "shift",
+            "="
+          ]
+        },
+        {
+          "group": "Excel",
+          "label": "Fill down",
+          "icon": "⤵️",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "d"
+          ]
+        },
+        {
+          "group": "Excel",
+          "label": "Fill right",
+          "icon": "↪️",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "r"
+          ]
+        },
+        {
+          "group": "Excel",
+          "label": "Flash fill",
+          "icon": "⚡",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "e"
+          ]
+        },
+        {
+          "group": "Excel",
+          "label": "Select row",
+          "icon": "↔️",
+          "type": "hotkey",
+          "keys": [
+            "shift",
+            "space"
+          ]
+        },
+        {
+          "group": "Excel",
+          "label": "Select column",
+          "icon": "↕️",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "space"
+          ]
+        },
+        {
+          "group": "Excel",
+          "label": "Insert cells",
+          "icon": "➕",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "shift",
+            "="
+          ]
+        },
+        {
+          "group": "Excel",
+          "label": "Delete cells",
+          "icon": "➖",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "-"
+          ]
+        },
+        {
+          "group": "Excel",
+          "label": "Format cells",
+          "icon": "🎨",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "1"
+          ]
+        },
+        {
+          "group": "Excel",
+          "label": "Table",
+          "icon": "🧮",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "t"
+          ]
+        },
+        {
+          "group": "Excel",
+          "label": "Filter on/off",
+          "icon": "🔽",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "shift",
+            "l"
+          ]
+        },
+        {
+          "group": "Excel",
+          "label": "Today's date",
+          "icon": "📅",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            ";"
+          ]
+        },
+        {
+          "group": "Excel",
+          "label": "Time now",
+          "icon": "🕒",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "shift",
+            ";"
+          ]
+        },
+        {
+          "group": "Excel",
+          "label": "Show formulas",
+          "icon": "🔣",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "`"
+          ]
+        },
+        {
+          "group": "Excel",
+          "label": "Recalculate",
+          "icon": "🔄",
+          "type": "hotkey",
+          "keys": [
+            "f9"
+          ]
+        },
+        {
+          "group": "Excel",
+          "label": "Find & replace",
+          "icon": "🔎",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "h"
+          ]
+        },
+        {
+          "group": "Excel",
+          "label": "Quick chart",
+          "icon": "📈",
+          "type": "hotkey",
+          "keys": [
+            "alt",
+            "f1"
+          ]
+        },
+        {
+          "group": "Excel",
+          "label": "New sheet",
+          "icon": "🗒️",
+          "type": "hotkey",
+          "keys": [
+            "shift",
+            "f11"
+          ]
+        },
+        {
+          "group": "Excel",
+          "label": "Next sheet",
+          "icon": "⏭️",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "page_down"
+          ]
+        },
+        {
+          "group": "Excel",
+          "label": "Prev sheet",
+          "icon": "⏮️",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "page_up"
+          ]
+        },
+        {
+          "group": "Excel",
+          "label": "Go to A1",
+          "icon": "🏠",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "home"
+          ]
+        },
+        {
+          "group": "Excel",
+          "label": "Go to end",
+          "icon": "🏁",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "end"
+          ]
+        },
+        {
+          "group": "MATLAB",
+          "label": "Run",
+          "icon": "▶️",
+          "type": "hotkey",
+          "keys": [
+            "f5"
+          ],
+          "color": "#3dffa0"
+        },
+        {
+          "group": "MATLAB",
+          "label": "Run section",
+          "icon": "⏯️",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "enter"
+          ]
+        },
+        {
+          "group": "MATLAB",
+          "label": "Run & advance",
+          "icon": "⏭️",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "shift",
+            "enter"
+          ]
+        },
+        {
+          "group": "MATLAB",
+          "label": "Run selection",
+          "icon": "🔦",
+          "type": "hotkey",
+          "keys": [
+            "f9"
+          ]
+        },
+        {
+          "group": "MATLAB",
+          "label": "Stop",
+          "icon": "⏹️",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "c"
+          ],
+          "color": "#ff3d6e"
+        },
+        {
+          "group": "MATLAB",
+          "label": "Save",
+          "icon": "💾",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "s"
+          ]
+        },
+        {
+          "group": "MATLAB",
+          "label": "New script",
+          "icon": "📄",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "n"
+          ]
+        },
+        {
+          "group": "MATLAB",
+          "label": "Comment",
+          "icon": "💬",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "r"
+          ]
+        },
+        {
+          "group": "MATLAB",
+          "label": "Uncomment",
+          "icon": "🗨️",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "t"
+          ]
+        },
+        {
+          "group": "MATLAB",
+          "label": "Smart indent",
+          "icon": "↹",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "i"
+          ]
+        },
+        {
+          "group": "MATLAB",
+          "label": "Go to line",
+          "icon": "🔢",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "g"
+          ]
+        },
+        {
+          "group": "MATLAB",
+          "label": "Find",
+          "icon": "🔎",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "f"
+          ]
+        },
+        {
+          "group": "MATLAB",
+          "label": "Command window",
+          "icon": "⌨️",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "0"
+          ]
+        },
+        {
+          "group": "MATLAB",
+          "label": "Editor",
+          "icon": "📝",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "shift",
+            "0"
+          ]
+        },
+        {
+          "group": "MATLAB",
+          "label": "Breakpoint",
+          "icon": "🔴",
+          "type": "hotkey",
+          "keys": [
+            "f12"
+          ]
+        },
+        {
+          "group": "MATLAB",
+          "label": "Step",
+          "icon": "👣",
+          "type": "hotkey",
+          "keys": [
+            "f10"
+          ]
+        },
+        {
+          "group": "MATLAB",
+          "label": "Step in",
+          "icon": "⤵️",
+          "type": "hotkey",
+          "keys": [
+            "f11"
+          ]
+        },
+        {
+          "group": "MATLAB",
+          "label": "Step out",
+          "icon": "⤴️",
+          "type": "hotkey",
+          "keys": [
+            "shift",
+            "f11"
+          ]
+        },
+        {
+          "group": "MATLAB",
+          "label": "Help",
+          "icon": "❓",
+          "type": "hotkey",
+          "keys": [
+            "f1"
+          ]
+        },
+        {
+          "group": "MATLAB",
+          "label": "New section",
+          "icon": "🧩",
+          "type": "type_text",
+          "text": "%% "
+        },
+        {
+          "group": "MATLAB",
+          "label": "clc",
+          "icon": "🧹",
+          "type": "type_text",
+          "text": "clc\n"
+        },
+        {
+          "group": "MATLAB",
+          "label": "close all",
+          "icon": "🗙",
+          "type": "type_text",
+          "text": "close all\n"
+        },
+        {
+          "group": "MATLAB",
+          "label": "clear",
+          "icon": "🗑️",
+          "type": "type_text",
+          "text": "clear\n"
+        },
+        {
+          "group": "Simulink",
+          "label": "Run",
+          "icon": "▶️",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "t"
+          ],
+          "color": "#3dffa0"
+        },
+        {
+          "group": "Simulink",
+          "label": "Stop",
+          "icon": "⏹️",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "shift",
+            "t"
+          ],
+          "color": "#ff3d6e"
+        },
+        {
+          "group": "Simulink",
+          "label": "Update diagram",
+          "icon": "🔄",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "d"
+          ]
+        },
+        {
+          "group": "Simulink",
+          "label": "Model settings",
+          "icon": "⚙️",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "e"
+          ]
+        },
+        {
+          "group": "Simulink",
+          "label": "Library",
+          "icon": "📚",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "shift",
+            "l"
+          ]
+        },
+        {
+          "group": "Simulink",
+          "label": "Model Explorer",
+          "icon": "🧭",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "h"
+          ]
+        },
+        {
+          "group": "Simulink",
+          "label": "Fit to view",
+          "icon": "🔍",
+          "type": "hotkey",
+          "keys": [
+            "space"
+          ]
+        },
+        {
+          "group": "Simulink",
+          "label": "Zoom in",
+          "icon": "➕",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "="
+          ]
+        },
+        {
+          "group": "Simulink",
+          "label": "Zoom out",
+          "icon": "➖",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "-"
+          ]
+        },
+        {
+          "group": "Simulink",
+          "label": "Make subsystem",
+          "icon": "📦",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "g"
+          ]
+        },
+        {
+          "group": "Simulink",
+          "label": "Comment out",
+          "icon": "🚫",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "shift",
+            "x"
+          ]
+        },
+        {
+          "group": "Simulink",
+          "label": "Comment through",
+          "icon": "➰",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "shift",
+            "y"
+          ]
+        },
+        {
+          "group": "Simulink",
+          "label": "Rotate block",
+          "icon": "🔃",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "r"
+          ]
+        },
+        {
+          "group": "Simulink",
+          "label": "Flip block",
+          "icon": "🔁",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "i"
+          ]
+        },
+        {
+          "group": "Simulink",
+          "label": "Mask",
+          "icon": "🎭",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "m"
+          ]
+        },
+        {
+          "group": "Simulink",
+          "label": "Under mask",
+          "icon": "👀",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "u"
+          ]
+        },
+        {
+          "group": "Simulink",
+          "label": "Up a level",
+          "icon": "⏫",
+          "type": "hotkey",
+          "keys": [
+            "esc"
+          ]
+        },
+        {
+          "group": "Simulink",
+          "label": "Find",
+          "icon": "🔎",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "f"
+          ]
+        },
+        {
+          "group": "Simulink",
+          "label": "Save",
+          "icon": "💾",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "s"
+          ]
+        },
+        {
+          "group": "Simulink",
+          "label": "Undo",
+          "icon": "↩️",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "z"
+          ]
+        },
+        {
+          "group": "Simulink",
+          "label": "Redo",
+          "icon": "↪️",
+          "type": "hotkey",
+          "keys": [
+            "ctrl",
+            "y"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+While this file exists, the Pico shows up as a USB drive (setup mode).
+Delete it when you're done setting up: the Pico then shows up only as a keyboard (work mode).
